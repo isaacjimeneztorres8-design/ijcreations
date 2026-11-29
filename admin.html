@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IJ Creations - Administrador</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;
+ background:radial-gradient(circle at top,#382313,#101010 65%);
+ color:white;font-family:Arial,sans-serif
+}
+.panel{
+ width:100%;max-width:410px;
+ background:#191919;padding:35px 27px;
+ border:1px solid #443326;border-radius:20px;
+ box-shadow:0 15px 50px #0009
+}
+.logo{
+ width:75px;height:75px;margin:0 auto 25px;
+ border:3px solid #ff8500;border-radius:12px;
+ transform:rotate(45deg);
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 22px #ff850055
+}
+.logo span{transform:rotate(-45deg);font-size:29px;font-weight:bold;color:#ff8500}
+h1{text-align:center;font-size:25px}
+.descripcion{text-align:center;color:#aaa;margin-bottom:28px}
+label{display:block;margin:18px 0 8px}
+input{
+ width:100%;padding:14px;border-radius:9px;
+ background:#101010;border:1px solid #494949;
+ color:white;font-size:16px
+}
+input:focus{outline:1px solid #ff8500}
+button{
+ width:100%;padding:15px;margin-top:23px;
+ border:0;border-radius:9px;
+ background:linear-gradient(100deg,#ff7600,#ffae35);
+ color:#17100a;font-weight:bold;font-size:16px
+}
+button:disabled{opacity:.6}
+#mensaje{text-align:center;color:#ffad65;margin-top:18px;font-size:14px}
+.volver{display:block;text-align:center;margin-top:24px;color:#aaa;text-decoration:none}
+</style>
+</head>
+
+<body>
+<div class="panel">
+ <div class="logo"><span>IJ</span></div>
+ <h1>Panel de administración</h1>
+ <p class="descripcion">IJ Creations · Acceso privado</p>
+
+ <form id="loginForm">
+  <label>Correo electrónico</label>
+  <input id="correo" type="email" required autocomplete="username">
+
+  <label>Contraseña</label>
+  <input id="clave" type="password" required autocomplete="current-password">
+
+  <button id="entrar" type="submit">Iniciar sesión</button>
+ </form>
+
+ <div id="mensaje" role="status"></div>
+ <a class="volver" href="index.html">Volver al inicio</a>
+</div>
+
+<script>
+const SUPABASE_URL = "https://yfthtqpwxkojgcnnqnts.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_IO8VP4GYpJ9yHGwMKXXoPA_d4q3r4Zu";
+
+const cliente = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const formulario = document.getElementById("loginForm");
+const mensaje = document.getElementById("mensaje");
+const boton = document.getElementById("entrar");
+
+async function verificarSesion(){
+ const {data:{session}} = await cliente.auth.getSession();
+ if(!session) return;
+
+ const {data,error} = await cliente.rpc("is_admin");
+
+ if(error || data !== true){
+  await cliente.auth.signOut();
+  mensaje.textContent = "Esta cuenta no tiene permiso de administrador.";
+  return;
+ }
+
+ location.replace("dashboard.html");
+}
+
+formulario.addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ boton.disabled = true;
+ boton.textContent = "Verificando...";
+ mensaje.textContent = "";
+
+ const {error} = await cliente.auth.signInWithPassword({
+  email:document.getElementById("correo").value.trim(),
+  password:document.getElementById("clave").value
+ });
+
+ if(error){
+  mensaje.textContent = "No se pudo iniciar sesión. Revisa tus datos.";
+  boton.disabled = false;
+  boton.textContent = "Iniciar sesión";
+  return;
+ }
+
+ const {data,error:permisoError} = await cliente.rpc("is_admin");
+
+ if(permisoError || data !== true){
+  await cliente.auth.signOut();
+  mensaje.textContent = "No tienes autorización de administrador.";
+  boton.disabled = false;
+  boton.textContent = "Iniciar sesión";
+  return;
+ }
+
+ location.replace("dashboard.html");
+});
+
+verificarSesion();
+</script>
+</body>
+</html>

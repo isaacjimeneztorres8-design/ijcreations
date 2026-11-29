@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IJ Creations | Minecraft Add-ons</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#080808;color:white;font-family:Arial,sans-serif;overflow-x:hidden}
+header{min-height:85px;padding:15px 6%;display:flex;align-items:center;justify-content:space-between;background:#101010;border-bottom:2px solid #ed8500;gap:15px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:55px;height:55px;border:3px solid #ff941b;background:#191919;transform:rotate(45deg);display:grid;place-items:center;box-shadow:0 0 15px #ff850055}
+.logo-icon span{transform:rotate(-45deg);font-size:21px;font-weight:900;color:#ff941b}
+.logo-name{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo-name span{color:#ff941b}
+.logo small{display:block;color:#aaa;font-size:10px;letter-spacing:4px;margin-top:5px}
+nav{display:flex;gap:25px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px;transition:.3s}
+nav a:hover,nav a.active{color:#ff941b}
+.hero{min-height:650px;padding:80px 8%;display:flex;align-items:center;justify-content:space-between;gap:35px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 50%,#572600 0%,transparent 45%),linear-gradient(120deg,#111 30%,#1b0e04 100%)}
+.hero::before{content:"";position:absolute;width:350px;height:350px;right:8%;top:20%;border:2px solid #ff941b55;transform:rotate(45deg);box-shadow:0 0 70px #ff850022}
+.hero-text{position:relative;z-index:2;max-width:570px}
+.crown{color:#ff941b;font-size:35px;margin-bottom:15px}
+.hero h1{font-size:clamp(38px,6vw,70px);line-height:1.05;font-weight:900;text-transform:uppercase}
+.hero h1 span{color:#ff941b;text-shadow:0 0 25px #ff850044}
+.hero p{color:#ccc;font-size:18px;line-height:1.6;margin:25px 0 32px}
+.explore{display:inline-block;padding:17px 38px;background:linear-gradient(135deg,#ffb12b,#e66c00);color:#111;text-decoration:none;font-weight:900;font-size:17px;border:2px solid #ffc35b;box-shadow:0 0 25px #ff850044;transition:.3s}
+.explore:hover{transform:translateY(-4px);box-shadow:0 0 35px #ff850099}
+.hero-art{position:relative;z-index:1;width:340px;height:340px;display:grid;place-items:center}
+.pixel-frame{width:230px;height:230px;border:5px solid #ff941b;background:linear-gradient(45deg,#252525 25%,transparent 25%),linear-gradient(-45deg,#252525 25%,transparent 25%),#151515;background-size:35px 35px;box-shadow:0 0 50px #ff850055;transform:rotate(45deg);display:grid;place-items:center}
+.pixel-frame span{transform:rotate(-45deg);font-size:80px;font-weight:900;color:#ff941b;text-shadow:4px 4px #713800}
+.scroll{text-align:center;padding:20px;color:#aaa;font-size:13px;letter-spacing:1px}
+.scroll span{display:block;color:#ff941b;font-size:25px;margin-top:8px}
+.about{padding:85px 8%;text-align:center;background:#101010;border-top:1px solid #292929}
+.about h2,.section-title{color:#ff941b;font-size:30px;margin-bottom:20px;text-align:center}
+.about p{max-width:650px;margin:auto;color:#bbb;line-height:1.8}
+.collaborate{padding:75px 7%;background:linear-gradient(180deg,#101010,#090909);border-top:1px solid #39200b}
+.section-intro{color:#aaa;text-align:center;max-width:650px;margin:0 auto 35px;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:25px;max-width:950px;margin:auto}
+.card{background:#151515;border:1px solid #55300e;border-radius:12px;padding:30px 24px;box-shadow:0 0 25px #ff850010}
+.card-icon{font-size:38px;margin-bottom:15px}
+.card h3{color:#ff941b;font-size:21px;margin-bottom:12px}
+.card p{color:#bbb;line-height:1.6;font-size:14px;margin-bottom:22px}
+.action{width:100%;padding:14px;background:linear-gradient(135deg,#ffb12b,#e66c00);border:0;border-radius:6px;color:#111;font-size:15px;font-weight:bold;cursor:pointer}
+.action:hover{filter:brightness(1.12)}
+.form-area{display:none;max-width:650px;margin:35px auto 0;padding:28px;background:#151515;border:1px solid #75400e;border-radius:12px}
+.form-area h3{color:#ff941b;margin-bottom:20px}
+.form-area label{display:block;color:#ddd;font-size:14px;margin:14px 0 7px}
+.form-area input,.form-area textarea,.form-area select{width:100%;padding:13px;background:#090909;border:1px solid #444;border-radius:6px;color:white;font-size:15px}
+.form-area textarea{min-height:100px;resize:vertical}
+.form-area input:focus,.form-area textarea:focus,.form-area select:focus{outline:1px solid #ff941b;border-color:#ff941b}
+.form-buttons{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.form-buttons button{flex:1;min-width:120px}
+.cancel{padding:13px;background:#292929;color:white;border:1px solid #555;border-radius:6px;cursor:pointer}
+.status{margin-top:16px;line-height:1.5;font-size:14px}
+footer{padding:25px;text-align:center;color:#777;border-top:1px solid #292929;font-size:13px}
+@media(max-width:750px){
+header{justify-content:center}
+nav{justify-content:center;gap:20px}
+.hero{min-height:auto;padding:65px 7% 45px;flex-direction:column;text-align:center}
+.hero-art{width:250px;height:250px}
+.pixel-frame{width:165px;height:165px}
+.pixel-frame span{font-size:60px}
+.hero p{font-size:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">
+<div class="logo-icon"><span>IJ</span></div>
+<div>
+<div class="logo-name">IJ <span>CREATIONS</span></div>
+<small>MINECRAFT ADD-ONS</small>
+</div>
+</div>
+<nav>
+<a href="index.html" class="active">Inicio</a>
+<a href="#acerca">Acerca de</a>
+<a href="#colaborar">Colaborar</a>
+</nav>
+</header>
+
+<main>
+<section class="hero">
+<div class="hero-text">
+<div class="crown">♛</div>
+<h1>¡Bienvenido a<br><span>IJ Creations!</span></h1>
+<p>Lleva tu mundo al siguiente nivel con nuestros complementos para Minecraft.</p>
+<a class="explore" href="categorias.html">EXPLORAR ➜</a>
+</div>
+<div class="hero-art">
+<div class="pixel-frame"><span>IJ</span></div>
+</div>
+</section>
+
+<div class="scroll">
+DESCUBRE NUESTRAS CREACIONES
+<span>⌄</span>
+</div>
+
+<section class="about" id="acerca">
+<h2>Acerca de IJ Creations</h2>
+<p>Somos IJ Creations, un proyecto dedicado a crear complementos para Minecraft. Queremos llevar nuevas experiencias, criaturas y aventuras a tu mundo.</p>
+</section>
+
+<section class="collaborate" id="colaborar">
+<h2 class="section-title">Únete a IJ Creations</h2>
+<p class="section-intro">Queremos conocer a personas creativas que quieran compartir sus proyectos o formar parte de nuestro equipo.</p>
+
+<div class="cards">
+<div class="card">
+<div class="card-icon">🧩</div>
+<h3>Publica tu creación</h3>
+<p>¿Creaste un mob, addon, mapa o textura? Cuéntanos sobre tu proyecto. Primero hablaremos contigo para conocer tu propuesta y sus condiciones.</p>
+<button class="action" onclick="mostrarFormulario('creador')">Enviar propuesta</button>
+</div>
+
+<div class="card">
+<div class="card-icon">🤝</div>
+<h3>Trabaja con nosotros</h3>
+<p>¿Quieres formar parte del equipo de IJ Creations? Cuéntanos qué sabes hacer y cómo te gustaría colaborar.</p>
+<button class="action" onclick="mostrarFormulario('equipo')">Quiero unirme</button>
+</div>
+</div>
+
+<div class="form-area" id="formCreador">
+<h3>Proponer una creación</h3>
+<form id="creatorForm">
+<label>Tu nombre o apodo</label>
+<input name="nombre_creador" maxlength="80" required placeholder="¿Cómo te llamas?">
+
+<label>Correo de contacto</label>
+<input name="correo" type="email" maxlength="150" required placeholder="tucorreo@ejemplo.com">
+
+<label>Nombre de tu creación</label>
+<input name="nombre_creacion" maxlength="120" required placeholder="Nombre del mob, addon, mapa...">
+
+<label>Tipo de creación</label>
+<select name="tipo" required>
+<option value="">Selecciona una opción</option>
+<option value="Mob">Mob</option>
+<option value="Addon">Addon</option>
+<option value="Mapa">Mapa</option>
+<option value="Textura">Textura</option>
+<option value="Otro">Otro</option>
+</select>
+
+<label>¿Cuántas creaciones quieres proponer?</label>
+<input name="cantidad" type="number" min="1" max="100" value="1" required>
+
+<label>Cuéntanos sobre tu creación y tu propuesta</label>
+<textarea name="descripcion" maxlength="1500" placeholder="Describe tu proyecto y qué te gustaría conversar con nosotros..."></textarea>
+
+<div class="form-buttons">
+<button class="action" type="submit">Enviar propuesta</button>
+<button class="cancel" type="button" onclick="cerrarFormularios()">Cancelar</button>
+</div>
+<p class="status" id="creatorStatus"></p>
+</form>
+</div>
+
+<div class="form-area" id="formEquipo">
+<h3>Solicitud para unirte al equipo</h3>
+<form id="teamForm">
+<label>Tu nombre o apodo</label>
+<input name="nombre" maxlength="80" required placeholder="¿Cómo te llamas?">
+
+<label>Correo de contacto</label>
+<input name="correo" type="email" maxlength="150" required placeholder="tucorreo@ejemplo.com">
+
+<label>Área en la que quieres colaborar</label>
+<select name="area" required>
+<option value="">Selecciona un área</option>
+<option value="Creación de mobs">Creación de mobs</option>
+<option value="Add-ons">Add-ons</option>
+<option value="Texturas y diseños">Texturas y diseños</option>
+<option value="Mapas">Mapas</option>
+<option value="Programación">Programación</option>
+<option value="Diseño web">Diseño web</option>
+<option value="Otra">Otra</option>
+</select>
+
+<label>Experiencia (opcional)</label>
+<textarea name="experiencia" maxlength="1000" placeholder="Cuéntanos qué sabes hacer..."></textarea>
+
+<label>¿Por qué quieres unirte?</label>
+<textarea name="mensaje" maxlength="1500" required placeholder="Escribe tu propuesta..."></textarea>
+
+<div class="form-buttons">
+<button class="action" type="submit">Enviar solicitud</button>
+<button class="cancel" type="button" onclick="cerrarFormularios()">Cancelar</button>
+</div>
+<p class="status" id="teamStatus"></p>
+</form>
+</div>
+
+</section>
+</main>
+
+<footer>© 2026 IJ CREATIONS · Minecraft Add-ons</footer>
+
+<script>
+const SUPABASE_URL = "https://yfthtqpwxkojgcnnqnts.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IO8VP4GYpJ9yHGwMKXXoPA_d4q3r4Zu";
+
+const cliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function mostrarFormulario(tipo){
+cerrarFormularios();
+const formulario = tipo === "creador"
+? document.getElementById("formCreador")
+: document.getElementById("formEquipo");
+formulario.style.display = "block";
+formulario.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function cerrarFormularios(){
+document.getElementById("formCreador").style.display="none";
+document.getElementById("formEquipo").style.display="none";
+}
+
+document.getElementById("creatorForm").addEventListener("submit",async function(e){
+e.preventDefault();
+const boton=this.querySelector('button[type="submit"]');
+const estado=document.getElementById("creatorStatus");
+boton.disabled=true;
+boton.textContent="Enviando...";
+estado.textContent="";
+
+const datos=Object.fromEntries(new FormData(this).entries());
+datos.cantidad=Number(datos.cantidad);
+
+const {error}=await cliente.from("creator_submissions").insert([datos]);
+
+if(error){
+estado.style.color="#ff7777";
+estado.textContent="No se pudo enviar la propuesta. Inténtalo más tarde.";
+console.error(error);
+}else{
+estado.style.color="#70df91";
+estado.textContent="¡Propuesta enviada! IJ Creations la revisará. Gracias por contactarnos.";
+this.reset();
+}
+boton.disabled=false;
+boton.textContent="Enviar propuesta";
+});
+
+document.getElementById("teamForm").addEventListener("submit",async function(e){
+e.preventDefault();
+const boton=this.querySelector('button[type="submit"]');
+const estado=document.getElementById("teamStatus");
+boton.disabled=true;
+boton.textContent="Enviando...";
+estado.textContent="";
+
+const datos=Object.fromEntries(new FormData(this).entries());
+
+const {error}=await cliente.from("team_applications").insert([datos]);
+
+if(error){
+estado.style.color="#ff7777";
+estado.textContent="No se pudo enviar la solicitud. Inténtalo más tarde.";
+console.error(error);
+}else{
+estado.style.color="#70df91";
+estado.textContent="¡Solicitud enviada! Gracias por tu interés en IJ Creations.";
+this.reset();
+}
+boton.disabled=false;
+boton.textContent="Enviar solicitud";
+});
+</script>
+
+</body>
+</html>

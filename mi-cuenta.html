@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi cuenta | IJ Creations</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:white;
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+ padding:20px;background:#141414;
+ border-bottom:1px solid #633600;
+ display:flex;align-items:center;gap:12px;
+}
+.logo{
+ width:43px;height:43px;background:#ff8500;
+ transform:rotate(45deg);display:grid;
+ place-items:center;border-radius:8px;
+ box-shadow:0 0 18px #ff850066;
+}
+.logo span{transform:rotate(-45deg);font-weight:bold;color:#111}
+header h2{font-size:19px;margin:0}
+header small{color:#aaa}
+main{max-width:650px;margin:35px auto;padding:15px}
+.panel{
+ background:#141414;border:1px solid #333;
+ border-radius:15px;padding:22px;
+ box-shadow:0 0 25px #ff850010;
+}
+h1{font-size:25px;margin-top:0}
+h2{font-size:19px}
+p{color:#aaa;line-height:1.5}
+input,textarea{
+ width:100%;padding:13px;margin:8px 0 14px;
+ background:#090909;border:1px solid #444;
+ border-radius:8px;color:white;font-size:15px;
+}
+button{
+ background:linear-gradient(90deg,#ff8500,#ff5e00);
+ border:0;padding:13px 17px;border-radius:8px;
+ color:#111;font-weight:bold;cursor:pointer;
+}
+button.secundario{background:#292929;color:white}
+button:disabled{opacity:.5}
+.botones{display:flex;gap:10px;flex-wrap:wrap}
+.oculto{display:none!important}
+.estado{margin-top:12px;color:#ffad42;line-height:1.5}
+.item{
+ background:#202020;border:1px solid #383838;
+ border-radius:10px;padding:13px;margin:12px 0;
+}
+.mensaje{
+ background:#252525;padding:11px;border-radius:10px;
+ margin:9px 0;overflow-wrap:anywhere;
+}
+.mio{border-left:3px solid #ff8500}
+.fecha{font-size:11px;color:#888}
+#mensajes{max-height:350px;overflow:auto}
+hr{border:0;border-top:1px solid #333;margin:20px 0}
+a{color:#ff9b32}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo"><span>IJ</span></div>
+ <div>
+  <h2>IJ CREATIONS</h2>
+  <small>Portal privado de creadores</small>
+ </div>
+</header>
+
+<main>
+ <section class="panel" id="acceso">
+  <h1>Mi cuenta</h1>
+  <p>Inicia sesión o crea una cuenta para consultar tus solicitudes y comunicarte con el equipo de IJ Creations.</p>
+
+  <label>Correo electrónico</label>
+  <input id="correo" type="email" placeholder="Tu correo electrónico">
+
+  <label>Contraseña</label>
+  <input id="clave" type="password" placeholder="Mínimo 6 caracteres">
+
+  <div class="botones">
+   <button onclick="registrar()">Crear cuenta</button>
+   <button class="secundario" onclick="iniciar()">Iniciar sesión</button>
+  </div>
+  <div class="estado" id="estado"></div>
+ </section>
+
+ <section class="panel oculto" id="cuenta">
+  <h1>Mi espacio privado</h1>
+  <p id="correoUsuario"></p>
+  <div class="botones">
+   <button class="secundario" onclick="cargarTodo()">Actualizar</button>
+   <button class="secundario" onclick="salir()">Cerrar sesión</button>
+  </div>
+
+  <hr>
+  <h2>Mis solicitudes</h2>
+  <div id="solicitudes"><p>Cargando solicitudes...</p></div>
+
+  <hr>
+  <h2>Mis conversaciones</h2>
+  <div id="conversaciones"><p>Cargando conversaciones...</p></div>
+
+  <div id="chat" class="oculto">
+   <hr>
+   <h2 id="tituloChat">Conversación</h2>
+   <div id="mensajes"></div>
+   <textarea id="contenido" rows="3" placeholder="Escribe tu mensaje..."></textarea>
+   <button onclick="enviarMensaje()">Enviar mensaje</button>
+  </div>
+  <div class="estado" id="estadoCuenta"></div>
+ </section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://yfthtqpwxkojgcnnqnts.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IO8VP4GYpJ9yHGwMKXXoPA_d4q3r4Zu";
+
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let usuario = null;
+let conversacionActual = null;
+
+function texto(id,valor){
+ document.getElementById(id).textContent = valor || "";
+}
+
+function escapar(valor){
+ return String(valor ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+async function registrar(){
+ const email=document.getElementById("correo").value.trim();
+ const password=document.getElementById("clave").value;
+
+ if(!email || password.length<6){
+  texto("estado","Escribe un correo válido y una contraseña de al menos 6 caracteres.");
+  return;
+ }
+
+ texto("estado","Creando cuenta...");
+
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{
+   emailRedirectTo:"https://isaacjimeneztorres8-design.github.io/ijcreations/mi-cuenta.html"
+  }
+ });
+
+ if(error){
+  texto("estado",error.message);
+  return;
+ }
+
+ if(data.session){
+  await verificarSesion();
+ }else{
+  texto("estado","Cuenta creada. Revisa tu correo y confirma tu dirección antes de iniciar sesión.");
+ }
+}
+
+async function iniciar(){
+ const email=document.getElementById("correo").value.trim();
+ const password=document.getElementById("clave").value;
+
+ texto("estado","Iniciando sesión...");
+
+ const {error}=await db.auth.signInWithPassword({
+  email,password
+ });
+
+ if(error){
+  texto("estado",error.message);
+  return;
+ }
+
+ await verificarSesion();
+}
+
+async function verificarSesion(){
+ const {data}=await db.auth.getSession();
+ usuario=data.session?.user || null;
+
+ if(!usuario){
+  document.getElementById("acceso").classList.remove("oculto");
+  document.getElementById("cuenta").classList.add("oculto");
+  return;
+ }
+
+ document.getElementById("acceso").classList.add("oculto");
+ document.getElementById("cuenta").classList.remove("oculto");
+ texto("correoUsuario","Sesión iniciada: "+usuario.email);
+
+ await vincularSolicitudes();
+ await cargarTodo();
+}
+
+async function vincularSolicitudes(){
+ if(!usuario) return;
+
+ // Vincula solamente solicitudes cuyo correo coincide
+ // con el correo de la cuenta autenticada.
+ const email=usuario.email;
+
+ const {data:creaciones}=await db
+  .from("creator_submissions")
+  .select("id")
+  .eq("correo",email)
+  .is("user_id",null);
+
+ if(creaciones?.length){
+  for(const solicitud of creaciones){
+   await db.from("creator_submissions")
+    .update({user_id:usuario.id})
+    .eq("id",solicitud.id);
+  }
+ }
+
+ const {data:equipo}=await db
+  .from("team_applications")
+  .select("id")
+  .eq("correo",email)
+  .is("user_id",null);
+
+ if(equipo?.length){
+  for(const solicitud of equipo){
+   await db.from("team_applications")
+    .update({user_id:usuario.id})
+    .eq("id",solicitud.id);
+  }
+ }
+}
+
+async function cargarTodo(){
+ if(!usuario) return;
+
+ texto("estadoCuenta","Actualizando...");
+
+ await cargarSolicitudes();
+ await cargarConversaciones();
+
+ texto("estadoCuenta","");
+}
+
+async function cargarSolicitudes(){
+ const cont=document.getElementById("solicitudes");
+ cont.innerHTML="<p>Cargando...</p>";
+
+ const a=await db.from("creator_submissions")
+  .select("nombre_creacion,tipo,estado,creado_en")
+  .eq("user_id",usuario.id)
+  .order("creado_en",{ascending:false});
+
+ const b=await db.from("team_applications")
+  .select("area,estado,creado_en")
+  .eq("user_id",usuario.id)
+  .order("creado_en",{ascending:false});
+
+ if(a.error || b.error){
+  cont.textContent="No se pudieron cargar las solicitudes.";
+  return;
+ }
+
+ cont.innerHTML="";
+
+ (a.data||[]).forEach(x=>{
+  const div=document.createElement("div");
+  div.className="item";
+  div.innerHTML="<b>Creación:</b> "+escapar(x.nombre_creacion)+
+   "<br><b>Tipo:</b> "+escapar(x.tipo)+
+   "<br><b>Estado:</b> "+escapar(x.estado);
+  cont.appendChild(div);
+ });
+
+ (b.data||[]).forEach(x=>{
+  const div=document.createElement("div");
+  div.className="item";
+  div.innerHTML="<b>Solicitud de equipo</b><br><b>Área:</b> "+
+   escapar(x.area)+"<br><b>Estado:</b> "+escapar(x.estado);
+  cont.appendChild(div);
+ });
+
+ if(!cont.children.length){
+  cont.innerHTML="<p>Aún no tienes solicitudes vinculadas a esta cuenta. Usa el mismo correo con el que enviaste tu solicitud.</p>";
+ }
+}
+
+async function cargarConversaciones(){
+ const cont=document.getElementById("conversaciones");
+ cont.innerHTML="<p>Cargando conversaciones...</p>";
+
+ const {data,error}=await db.from("conversations")
+  .select("id,asunto,creado_en")
+  .eq("participante_id",usuario.id)
+  .order("creado_en",{ascending:false});
+
+ if(error){
+  cont.textContent="No se pudieron cargar las conversaciones.";
+  return;
+ }
+
+ cont.innerHTML="";
+
+ (data||[]).forEach(c=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const titulo=escapar(c.asunto||"Conversación con IJ Creations");
+  div.innerHTML="<b>"+titulo+"</b><br><button>Entrar al chat</button>";
+  div.querySelector("button").onclick=()=>abrirChat(c.id,c.asunto);
+  cont.appendChild(div);
+ });
+
+ if(!data?.length){
+  cont.innerHTML="<p>Cuando el administrador abra una conversación contigo, aparecerá aquí.</p>";
+ }
+}
+
+async function abrirChat(id,asunto){
+ conversacionActual=id;
+ document.getElementById("chat").classList.remove("oculto");
+ texto("tituloChat",asunto||"Conversación con IJ Creations");
+ await cargarMensajes();
+}
+
+async function cargarMensajes(){
+ if(!conversacionActual) return;
+
+ const cont=document.getElementById("mensajes");
+ cont.innerHTML="<p>Cargando mensajes...</p>";
+
+ const {data,error}=await db.from("messages")
+  .select("remitente,contenido,enviado_en")
+  .eq("conversacion_id",conversacionActual)
+  .order("enviado_en",{ascending:true});
+
+ if(error){
+  cont.textContent="No se pudieron cargar los mensajes.";
+  return;
+ }
+
+ cont.innerHTML="";
+
+ (data||[]).forEach(m=>{
+  const div=document.createElement("div");
+  div.className="mensaje "+(m.remitente==="creador"?"mio":"");
+  const autor=m.remitente==="admin"?"IJ Creations":"Tú";
+  div.innerHTML="<b>"+autor+"</b><br>"+
+   escapar(m.contenido)+"<div class='fecha'>"+
+   (m.enviado_en?new Date(m.enviado_en).toLocaleString():"")+
+   "</div>";
+  cont.appendChild(div);
+ });
+
+ cont.scrollTop=cont.scrollHeight;
+}
+
+async function enviarMensaje(){
+ const campo=document.getElementById("contenido");
+ const contenido=campo.value.trim();
+
+ if(!contenido || !conversacionActual) return;
+
+ const {error}=await db.from("messages").insert({
+  conversacion_id:conversacionActual,
+  remitente:"creador",
+  remitente_id:usuario.id,
+  contenido
+ });
+
+ if(error){
+  texto("estadoCuenta","No se pudo enviar: "+error.message);
+  return;
+ }
+
+ campo.value="";
+ await cargarMensajes();
+}
+
+async function salir(){
+ await db.auth.signOut();
+ usuario=null;
+ conversacionActual=null;
+ document.getElementById("cuenta").classList.add("oculto");
+ document.getElementById("acceso").classList.remove("oculto");
+ texto("estado","Has cerrado sesión.");
+}
+
+db.auth.onAuthStateChange((evento)=>{
+ if(evento==="SIGNED_IN") verificarSesion();
+});
+
+verificarSesion();
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrador | IJ Creations</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #090909;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    .panel {
+      width: 100%;
+      max-width: 410px;
+      padding: 30px;
+      border: 1px solid #754000;
+      border-radius: 18px;
+      background: #151515;
+      box-shadow: 0 0 30px #ff790022;
+    }
+    .logo {
+      text-align: center;
+      color: #ff8a00;
+      font-size: 30px;
+      font-weight: bold;
+      margin-bottom: 25px;
+    }
+    h1 { text-align: center; font-size: 23px; }
+    p { color: #aaa; text-align: center; }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 14px;
+      border-radius: 9px;
+      font-size: 15px;
+    }
+    input {
+      background: #222;
+      border: 1px solid #444;
+      color: white;
+    }
+    button {
+      border: 0;
+      background: linear-gradient(90deg, #ff7900, #ffad00);
+      color: #111;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .enlace {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: #ff9700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    #mensaje {
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .inicio {
+      color: #aaa;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="logo">◇ IJ CREATIONS</div>
+    <h1>Panel administrativo</h1>
+    <p>Inicia sesión para administrar tu plataforma.</p>
+
+    <form id="formulario">
+      <input id="correo" type="email"
+        placeholder="Correo electrónico" required>
+      <input id="password" type="password"
+        placeholder="Contraseña" required>
+      <button type="submit" id="entrar">Iniciar sesión</button>
+    </form>
+
+    <a class="enlace" id="recuperar">¿Olvidaste tu contraseña?</a>
+    <a class="enlace inicio" href="index.html">Volver al inicio</a>
+    <p id="mensaje"></p>
+  </main>
+
+  <script>
+    const SUPABASE_URL =
+      "https://yfthtqpwxkojgcnnqnts.supabase.co";
+    const SUPABASE_KEY =
+      "sb_publishable_IO8VP4GYpJ9yHGwMKXXoPA_d4q3r4Zu";
+
+    const cliente = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const mensaje = document.getElementById("mensaje");
+
+    document.getElementById("formulario").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const correo = document.getElementById("correo").value.trim();
+      const password = document.getElementById("password").value;
+      const boton = document.getElementById("entrar");
+
+      boton.disabled = true;
+      mensaje.textContent = "Verificando acceso...";
+
+      const { error } = await cliente.auth.signInWithPassword({
+        email: correo,
+        password: password
+      });
+
+      if (error) {
+        mensaje.textContent = "No se pudo iniciar sesión: " + error.message;
+        boton.disabled = false;
+        return;
+      }
+
+      const { data, error: adminError } = await cliente.rpc("is_admin");
+
+      if (adminError || data !== true) {
+        await cliente.auth.signOut();
+        mensaje.textContent = "Esta cuenta no tiene permisos de administrador.";
+        boton.disabled = false;
+        return;
+      }
+
+      window.location.href = "dashboard.html";
+    });
+
+    document.getElementById("recuperar").addEventListener("click", async () => {
+      const correo = document.getElementById("correo").value.trim();
+
+      if (!correo) {
+        mensaje.textContent = "Primero escribe tu correo electrónico.";
+        document.getElementById("correo").focus();
+        return;
+      }
+
+      mensaje.textContent = "Enviando correo de recuperación...";
+
+      const { error } = await cliente.auth.resetPasswordForEmail(correo, {
+        redirectTo: "https://isaacjimeneztorres8-design.github.io/ijcreations/reset-password.html"
+      });
+
+      if (error) {
+        mensaje.textContent = "Error: " + error.message;
+        return;
+      }
+
+      mensaje.textContent = "¡Correo enviado! Revisa tu bandeja de entrada.";
+    });
+  </script>
+</body>
+</html>

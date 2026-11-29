@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explorar | IJ Creations</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --orange: #ff7900;
+  --gold: #ffb347;
+  --background: #080808;
+  --muted: #aaa;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 15% 10%, #49230077, transparent 38%),
+    radial-gradient(ellipse at 90% 45%, #421d0055, transparent 38%),
+    radial-gradient(ellipse at 50% 100%, #30140044, transparent 45%),
+    var(--background);
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .15;
+  background-image: radial-gradient(#ff9d24 1px, transparent 1px);
+  background-size: 35px 35px;
+  z-index: -1;
+}
+
+header {
+  min-height: 76px;
+  padding: 15px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ff8c0030;
+  background: #090909ef;
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logo-icon {
+  width: 43px;
+  height: 43px;
+  border: 2px solid var(--orange);
+  transform: rotate(45deg);
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: 0 0 18px #ff8c0060;
+  background: #17100a;
+}
+
+.logo-icon span {
+  transform: rotate(-45deg);
+}
+
+.logo-text strong {
+  display: block;
+  color: var(--gold);
+  letter-spacing: 2px;
+  font-size: 17px;
+}
+
+.logo-text small {
+  color: #999;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.home-link {
+  text-decoration: none;
+  color: white;
+  border: 1px solid #66401f;
+  padding: 10px 16px;
+  border-radius: 8px;
+  transition: .2s;
+}
+
+.home-link:hover {
+  border-color: var(--orange);
+  color: var(--gold);
+}
+
+main {
+  width: 90%;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.hero {
+  position: relative;
+  text-align: center;
+  padding: 85px 15px 65px;
+  overflow: hidden;
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border: 1px solid #ff8c0040;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.hero::before {
+  left: -125px;
+  top: 20px;
+}
+
+.hero::after {
+  right: -125px;
+  bottom: 0;
+}
+
+.crown {
+  color: var(--gold);
+  font-size: 30px;
+  margin-bottom: 15px;
+  text-shadow: 0 0 20px #ff8c00;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: var(--gold);
+  border: 1px solid #ff8c0055;
+  background: #ff8c0018;
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 6vw, 52px);
+  margin-bottom: 18px;
+  line-height: 1.15;
+}
+
+.orange {
+  color: var(--gold);
+  text-shadow: 0 0 22px #ff8c0060;
+}
+
+.hero p {
+  max-width: 620px;
+  margin: auto;
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.section-heading {
+  margin: 20px 0 23px;
+}
+
+.section-heading small {
+  color: var(--orange);
+  letter-spacing: 2px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.section-heading h2 {
+  font-size: 27px;
+  margin-top: 8px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.category {
+  position: relative;
+  overflow: hidden;
+  padding: 28px;
+  min-height: 180px;
+  border: 1px solid #ffffff18;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #211a13, #101010);
+  transition: .25s;
+}
+
+.category:hover {
+  transform: translateY(-5px);
+  border-color: var(--orange);
+  box-shadow: 0 10px 35px #ff8c0025;
+}
+
+.category-icon {
+  font-size: 35px;
+  margin-bottom: 15px;
+}
+
+.category h3 {
+  color: var(--gold);
+  margin-bottom: 9px;
+  font-size: 19px;
+}
+
+.category p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* VOTACIONES */
+
+.community {
+  margin-top: 75px;
+  padding: 35px;
+  border: 1px solid #ff8c0055;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at top, #54280066, transparent 65%),
+    linear-gradient(145deg, #19130e, #101010);
+  box-shadow: 0 0 35px #ff8c0018;
+}
+
+.community-title {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.community-title .crown {
+  font-size: 25px;
+}
+
+.community-title h2 {
+  font-size: 28px;
+  margin: 8px 0 12px;
+}
+
+.community-title p {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+  max-width: 620px;
+  margin: auto;
+}
+
+.vote-label {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  margin-bottom: 15px;
+}
+
+.designs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 17px;
+}
+
+.design {
+  background: #111;
+  border: 1px solid #ffffff20;
+  border-radius: 13px;
+  overflow: hidden;
+  transition: .2s;
+}
+
+.design:hover {
+  border-color: var(--orange);
+  transform: translateY(-3px);
+}
+
+.design-preview {
+  min-height: 190px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, #ff8c0028, transparent 65%),
+    #191919;
+  border-bottom: 1px solid #ffffff15;
+  padding: 12px;
+}
+
+.design-preview img {
+  width: 100%;
+  height: 190px;
+  object-fit: contain;
+  display: block;
+}
+
+.image-placeholder {
+  color: #ffbd70;
+  font-size: 12px;
+  letter-spacing: 1px;
+  border: 1px dashed #ff8c0070;
+  padding: 12px 17px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.design-info {
+  padding: 19px;
+}
+
+.design-info h3 {
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.design-info p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* OPINIONES */
+
+.opinions {
+  margin-top: 35px;
+  padding: 25px;
+  border-radius: 13px;
+  background: #0c0c0c;
+  border: 1px solid #ff8c0033;
+}
+
+.opinions h3 {
+  color: var(--gold);
+  font-size: 20px;
+  margin-bottom: 9px;
+}
+
+.opinions p {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+.opinions textarea {
+  display: block;
+  width: 100%;
+  min-height: 130px;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 9px;
+  border: 1px solid #66401f;
+  background: #171717;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.opinions textarea:focus {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 0 12px #ff8c0020;
+}
+
+.opinions textarea::placeholder {
+  color: #888;
+}
+
+.opinion-button {
+  display: inline-block;
+  margin-top: 13px;
+  padding: 12px 20px;
+  border: 1px solid #ff8c0070;
+  background: linear-gradient(135deg, #ff8c002b, #ff8c0010);
+  border-radius: 8px;
+  color: var(--gold);
+  font-weight: bold;
+  font-size: 12px;
+  cursor: not-allowed;
+  opacity: .8;
+}
+
+.opinion-note {
+  margin-top: 12px;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+footer {
+  margin-top: 75px;
+  padding: 30px 15px;
+  text-align: center;
+  border-top: 1px solid #ff8c0030;
+  background: #090909;
+}
+
+footer strong {
+  display: block;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 9px;
+}
+
+footer p {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media(max-width:650px) {
+  .categories,
+  .designs {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    padding: 65px 8px 50px;
+  }
+
+  .community {
+    padding: 22px 15px;
+  }
+
+  .category {
+    min-height: 155px;
+  }
+
+  .logo-text strong {
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-icon"><span>IJ</span></div>
+    <div class="logo-text">
+      <strong>IJ CREATIONS</strong>
+      <small>MINECRAFT ADD-ONS</small>
+    </div>
+  </div>
+
+  <a class="home-link" href="index.html">← Inicio</a>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="crown">♛</div>
+  <div class="eyebrow">DESCUBRE NUESTRO UNIVERSO</div>
+
+  <h1>Explora <span class="orange">IJ Creations</span></h1>
+
+  <p>
+    Nuevas aventuras, complementos e ideas para Minecraft.
+    Descubre nuestros proyectos y participa en las próximas creaciones.
+  </p>
+</section>
+
+<section>
+  <div class="section-heading">
+    <small>01 / NUESTRO UNIVERSO</small>
+    <h2>Explora las categorías</h2>
+    <p>Encuentra los proyectos que tenemos preparados para ti.</p>
+  </div>
+
+  <div class="categories">
+    <article class="category">
+      <div class="category-icon">🎒</div>
+      <h3>Mochilas</h3>
+      <p>Descubre nuestros complementos de mochilas y sus diferentes aventuras.</p>
+    </article>
+
+    <article class="category">
+      <div class="category-icon">🐾</div>
+      <h3>Mobs ayudantes</h3>
+      <p>Compañeros especiales que llegarán para acompañarte en tus aventuras.</p>
+    </article>
+
+    <article class="category">
+      <div class="category-icon">🐉</div>
+      <h3>Criaturas</h3>
+      <p>Nuevas criaturas y propuestas para darle vida a tus mundos.</p>
+    </article>
+
+    <article class="category">
+      <div class="category-icon">✨</div>
+      <h3>Otros proyectos</h3>
+      <p>Explora más ideas y complementos que iremos creando.</p>
+    </article>
+  </div>
+</section>
+
+<section class="community">
+
+  <div class="community-title">
+    <div class="crown">♛</div>
+    <div class="eyebrow">02 / COMUNIDAD IJ</div>
+    <h2>¡Tú eliges la próxima creación!</h2>
+    <p>
+      Queremos conocer tus ideas. Podrás elegir entre
+      diferentes diseños y ayudarnos a decidir cuál será
+      nuestro próximo proyecto.
+    </p>
+  </div>
+
+  <div class="vote-label">DISEÑOS PARA LA PRÓXIMA VOTACIÓN</div>
+
+  <div class="designs">
+
+    <article class="design">
+      <div class="design-preview">
+        <img src="imagen1.png" alt="Primer diseño"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span class="image-placeholder" style="display:none">
+          AQUÍ VA LA IMAGEN 1
+        </span>
+      </div>
+      <div class="design-info">
+        <h3>Diseño 1</h3>
+        <p>Primer diseño de la selección.</p>
+      </div>
+    </article>
+
+    <article class="design">
+      <div class="design-preview">
+        <img src="imagen2.png" alt="Segundo diseño"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span class="image-placeholder" style="display:none">
+          AQUÍ VA LA IMAGEN 2
+        </span>
+      </div>
+      <div class="design-info">
+        <h3>Diseño 2</h3>
+        <p>Segundo diseño de la selección.</p>
+      </div>
+    </article>
+
+  </div>
+
+  <p class="vote-note">
+    Las votaciones se habilitarán cuando esté conectado
+    el sistema de participación.
+  </p>
+
+  <div class="opinions">
+    <h3>💬 Comparte tu opinión</h3>
+    <p>
+      ¿Qué te parecen los diseños? ¿Cuál te gusta más?
+      ¿Qué mejorarías? Queremos conocer lo que piensa la comunidad.
+    </p>
+
+    <textarea
+      id="opinion"
+      placeholder="Escribe aquí tu opinión sobre los diseños..."
+      rows="5"></textarea>
+
+    <button class="opinion-button" type="button" disabled>
+      ENVÍO DE OPINIONES PRÓXIMAMENTE
+    </button>
+
+    <div class="opinion-note">
+      Puedes escribir tu opinión. El envío se habilitará
+      cuando conectemos el sistema para guardar los mensajes.
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  <strong>IJ CREATIONS</strong>
+  <p>Minecraft Add-ons</p>
+  <p>© 2026 IJ Creations. Todos los derechos reservados.</p>
+</footer>
+
+</body>
+</html>

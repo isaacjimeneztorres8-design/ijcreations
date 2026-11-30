@@ -1,0 +1,816 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IJ Creations | Administración</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{
+ height:72px;background:#141414;border-bottom:1px solid #633600;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 22px;position:sticky;top:0;z-index:10
+}
+.marca{display:flex;align-items:center;gap:14px}
+.logo{
+ width:38px;height:38px;background:#ff8500;transform:rotate(45deg);
+ border-radius:7px;display:grid;place-items:center;
+ box-shadow:0 0 18px #ff850077
+}
+.logo span{transform:rotate(-45deg);font-weight:bold;color:#111}
+.marca h2{font-size:17px;margin:0}
+.marca small{color:#999}
+.cuerpo{display:flex;min-height:calc(100vh - 72px)}
+aside{
+ width:230px;background:#111;border-right:1px solid #292929;
+ padding:18px 12px;flex-shrink:0
+}
+.menu-titulo{color:#777;font-size:11px;letter-spacing:2px;padding:12px}
+.nav{
+ width:100%;display:flex;align-items:center;gap:12px;padding:13px;
+ border:0;background:transparent;color:#bbb;text-align:left;
+ border-radius:8px;margin:3px 0
+}
+.nav:hover,.nav.activo{background:#2a1a0d;color:#ff9b32}
+.nav .ico{width:20px;text-align:center}
+main{flex:1;min-width:0;padding:25px}
+.pagina{display:none}
+.pagina.activa{display:block}
+h1{font-size:26px;margin:0 0 8px}
+.sub{color:#999;margin:0 0 24px}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+ gap:15px;margin-bottom:24px
+}
+.card{background:#151515;border:1px solid #303030;border-radius:12px;padding:19px}
+.card small{color:#999}
+.numero{font-size:29px;font-weight:bold;color:#ff9b32;margin-top:10px}
+.bloque{background:#141414;border:1px solid #303030;border-radius:12px;padding:20px;margin-bottom:18px}
+.bloque h2{font-size:18px;margin:0 0 16px}
+input,textarea,select{
+ width:100%;background:#090909;color:white;border:1px solid #444;
+ border-radius:8px;padding:12px;margin:7px 0 14px
+}
+textarea{resize:vertical}
+label{font-size:13px;color:#bbb}
+.btn{
+ background:linear-gradient(90deg,#ff9500,#ff6500);
+ color:#111;border:0;border-radius:8px;padding:11px 16px;font-weight:bold
+}
+.btn-sec{background:#292929;color:#fff;border:1px solid #444;border-radius:8px;padding:10px 14px}
+.btn-peligro{background:#4a1919;color:#ffaaaa;border:1px solid #773333;border-radius:8px;padding:10px 14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lista-item{background:#1d1d1d;border:1px solid #353535;border-radius:10px;padding:14px;margin:10px 0}
+.lista-item p{color:#aaa;line-height:1.5}
+.etiqueta{display:inline-block;padding:5px 9px;border-radius:20px;background:#30200f;color:#ffad4c;font-size:11px;margin-left:6px}
+.etiqueta.aceptada{background:#12351e;color:#8beba4}
+.etiqueta.rechazada{background:#421b1b;color:#ff9999}
+hr{border:0;border-top:1px solid #333;margin:18px 0}
+.estado{color:#ffad42;font-size:13px;margin-top:10px;white-space:pre-wrap}
+.vacio{color:#888;padding:15px 0}
+.motivo{border-color:#75420d;background:#100d09}
+.chat-layout{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px;min-height:440px}
+.chat-list{background:#101010;border:1px solid #333;border-radius:10px;padding:10px;max-height:550px;overflow:auto}
+.chat-persona{width:100%;text-align:left;background:#1c1c1c;color:white;border:1px solid #333;border-radius:8px;padding:13px;margin-bottom:8px}
+.chat-persona.seleccionado{border-color:#ff8500;background:#2a1a0d}
+.chat-area{background:#101010;border:1px solid #333;border-radius:10px;padding:14px;min-width:0;display:flex;flex-direction:column}
+#mensajes{flex:1;min-height:280px;max-height:430px;overflow:auto;padding:8px}
+.mensaje{background:#252525;padding:12px;border-radius:10px;margin:9px 0;max-width:90%;overflow-wrap:anywhere}
+.mensaje.admin{margin-left:auto;background:#39230e;border:1px solid #75420d}
+.mensaje small{display:block;color:#aaa;margin-top:7px}
+.chat-escribir{display:flex;gap:8px;align-items:flex-end}
+.chat-escribir textarea{margin:0;min-height:48px}
+.chat-escribir button{white-space:nowrap}
+@media(max-width:760px){
+ .cuerpo{display:block}
+ aside{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #333;padding:8px;gap:5px}
+ .menu-titulo{display:none}
+ .nav{min-width:max-content;width:auto;padding:11px}
+ main{padding:17px}
+ .chat-layout{grid-template-columns:1fr}
+ .chat-list{max-height:220px}
+ header{padding:0 14px}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="marca">
+  <div class="logo"><span>IJ</span></div>
+  <div>
+   <h2>IJ CREATIONS</h2>
+   <small>Panel privado de administración</small>
+  </div>
+ </div>
+ <button class="btn-sec" onclick="salir()">Cerrar sesión</button>
+</header>
+
+<div class="cuerpo">
+<aside>
+ <div class="menu-titulo">ADMINISTRACIÓN</div>
+ <button class="nav activo" onclick="mostrar('resumen',this)"><span class="ico">▦</span>Resumen</button>
+ <button class="nav" onclick="mostrar('publicaciones',this)"><span class="ico">◇</span>Publicaciones</button>
+ <button class="nav" onclick="mostrar('votos',this)"><span class="ico">♡</span>Votos</button>
+ <button class="nav" onclick="mostrar('mensajes',this)"><span class="ico">✉</span>Mensajes</button>
+ <button class="nav" onclick="mostrar('creadores',this)"><span class="ico">♙</span>Creadores</button>
+ <button class="nav" onclick="mostrar('equipo',this)"><span class="ico">♧</span>Equipo</button>
+ <button class="nav" onclick="mostrar('ventas',this)"><span class="ico">▤</span>Ventas</button>
+ <button class="nav" onclick="mostrar('configuracion',this)"><span class="ico">⚙</span>Configuración</button>
+</aside>
+
+<main>
+<section id="resumen" class="pagina activa">
+ <h1>Panel de control</h1>
+ <p class="sub">Bienvenido a la administración de IJ Creations.</p>
+ <div class="grid">
+  <div class="card"><small>Publicaciones</small><div class="numero" id="totalPublicaciones">0</div></div>
+  <div class="card"><small>Votos registrados</small><div class="numero" id="totalVotos">0</div></div>
+  <div class="card"><small>Solicitudes de creadores</small><div class="numero" id="totalCreadores">0</div></div>
+  <div class="card"><small>Solicitudes de equipo</small><div class="numero" id="totalEquipo">0</div></div>
+  <div class="card"><small>Conversaciones</small><div class="numero" id="totalConversaciones">0</div></div>
+ </div>
+ <div class="bloque">
+  <h2>Actividad reciente</h2>
+  <div id="actividad" class="vacio">Cargando información...</div>
+  <button class="btn-sec" onclick="actualizarTodo()">Actualizar panel</button>
+ </div>
+</section>
+
+<section id="publicaciones" class="pagina">
+ <h1>Publicaciones</h1>
+ <p class="sub">Administra los mobs, mapas y creaciones de IJ Creations.</p>
+ <div class="bloque">
+  <h2>Agregar publicación</h2>
+  <label>Nombre</label><input id="pubNombre" placeholder="Nombre de la creación">
+  <label>Descripción</label><textarea id="pubDescripcion" rows="3" placeholder="Describe la creación"></textarea>
+  <label>Categoría</label>
+  <select id="pubCategoria">
+   <option value="Mobs">Mobs</option><option value="Mapas">Mapas</option>
+   <option value="Texturas">Texturas</option><option value="Add-ons">Add-ons</option>
+   <option value="Otros">Otros</option>
+  </select>
+  <label>Enlace de imagen (opcional)</label><input id="pubImagen" placeholder="https://...">
+  <label>Enlace del archivo (opcional)</label><input id="pubArchivo" placeholder="Enlace de descarga">
+  <label>Nombre del archivo (opcional)</label><input id="pubArchivoNombre" placeholder="Ejemplo: mob.mcaddon">
+  <label>Estado</label>
+  <select id="pubEstado"><option value="Borrador">Borrador</option><option value="Publicado">Publicado</option></select>
+  <button class="btn" onclick="agregarPublicacion()">Guardar publicación</button>
+  <div class="estado" id="estadoPublicacion"></div>
+ </div>
+ <div class="bloque"><h2>Mis publicaciones</h2><div id="listaPublicaciones">Cargando...</div></div>
+</section>
+
+<section id="votos" class="pagina">
+ <h1>Control de votos</h1>
+ <p class="sub">Controla la votación general y los votos de cada publicación.</p>
+ <div class="bloque">
+  <h2>Votaciones generales</h2>
+  <p id="estadoVotosGlobal">Consultando...</p>
+  <button class="btn" id="btnVotosGlobal" onclick="alternarVotosGlobales()">Cambiar votaciones generales</button>
+ </div>
+ <div class="bloque"><h2>Votaciones por publicación</h2><div id="listaVotos">Cargando...</div></div>
+</section>
+
+<section id="mensajes" class="pagina">
+ <h1>Mensajes y conversaciones</h1>
+ <p class="sub">Habla de forma privada con cada creador o colaborador.</p>
+ <div class="chat-layout">
+  <div class="chat-list">
+   <h2 style="font-size:15px">Conversaciones</h2>
+   <div id="listaChats">Cargando...</div>
+  </div>
+  <div class="chat-area">
+   <h2 id="chatTitulo" style="font-size:16px">Selecciona una conversación</h2>
+   <div id="mensajes"><p class="vacio">Aquí aparecerán los mensajes.</p></div>
+   <div class="chat-escribir">
+    <textarea id="mensajeTexto" rows="2" placeholder="Escribe tu mensaje..." disabled></textarea>
+    <button class="btn" id="btnEnviar" onclick="enviarMensajeAdmin()" disabled>Enviar</button>
+   </div>
+   <div class="estado" id="estadoChat"></div>
+  </div>
+ </div>
+ <div class="bloque" style="margin-top:18px">
+  <h2>Solicitudes aceptadas que todavía no tienen conversación</h2>
+  <p>Desde aquí puedes crear el chat privado de una solicitud aceptada.</p>
+  <div id="solicitudesSinChat">Cargando...</div>
+ </div>
+</section>
+
+<section id="creadores" class="pagina">
+ <h1>Creadores</h1>
+ <p class="sub">Solicitudes de personas que quieren publicar sus creaciones.</p>
+ <div class="bloque"><div id="listaCreadores">Cargando...</div></div>
+</section>
+
+<section id="equipo" class="pagina">
+ <h1>Trabaja con nosotros</h1>
+ <p class="sub">Personas interesadas en colaborar con IJ Creations.</p>
+ <div class="bloque"><div id="listaEquipo">Cargando...</div></div>
+</section>
+
+<section id="ventas" class="pagina">
+ <h1>Ventas</h1>
+ <p class="sub">Espacio reservado para administrar futuras ventas.</p>
+ <div class="bloque"><p class="vacio">Todavía no hay un sistema de ventas conectado.</p></div>
+</section>
+
+<section id="configuracion" class="pagina">
+ <h1>Configuración</h1>
+ <p class="sub">Ajustes generales de IJ Creations.</p>
+ <div class="bloque">
+  <h2>Estado de votaciones</h2>
+  <p id="configVotos">Consultando...</p>
+  <button class="btn-sec" onclick="cargarConfiguracion()">Actualizar configuración</button>
+ </div>
+ <div class="bloque">
+  <h2>Información del proyecto</h2>
+  <p>IJ Creations</p>
+  <p class="vacio">Panel privado de administración.</p>
+ </div>
+</section>
+</main>
+</div>
+
+<script>
+const SUPABASE_URL="https://yfthtqpwxkojgcnnqnts.supabase.co";
+const SUPABASE_KEY="sb_publishable_IO8VP4GYpJ9yHGwMKXXoPA_d4q3r4Zu";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let admin=null;
+let chatActual=null;
+let conversaciones=[];
+let solicitudesCreador=[];
+let solicitudesEquipo=[];
+let publicaciones=[];
+
+function el(id){return document.getElementById(id)}
+function escapar(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function aviso(id,m){el(id).textContent=m||""}
+
+function estadoNormal(estado){
+ return estado==="aprobada"?"aceptada":(estado||"pendiente");
+}
+
+function esAceptada(s){
+ return ["aceptada","aprobada"].includes(s?.estado);
+}
+
+function nombreTabla(tipo){
+ return tipo==="creador"?"creator_submissions":"team_applications";
+}
+
+function columnaSolicitud(tipo){
+ return tipo==="creador"?"solicitud_creador":"solicitud_equipo";
+}
+
+function nombrePersona(tipo,s){
+ return tipo==="creador"
+  ?(s.nombre_creador||"Creador")+" · "+(s.nombre_creacion||"Creación")
+  :(s.nombre||"Colaborador")+" · Equipo";
+}
+
+function mostrar(id,boton){
+ document.querySelectorAll(".pagina").forEach(p=>p.classList.remove("activa"));
+ document.querySelectorAll(".nav").forEach(b=>b.classList.remove("activo"));
+ el(id).classList.add("activa");
+ if(boton)boton.classList.add("activo");
+
+ if(id==="mensajes")cargarMensajesPanel();
+ if(id==="creadores")cargarCreadores();
+ if(id==="equipo")cargarEquipo();
+ if(id==="publicaciones")cargarPublicaciones();
+ if(id==="votos")cargarVotos();
+ if(id==="configuracion")cargarConfiguracion();
+}
+
+async function iniciarPanel(){
+ const {data,error}=await db.auth.getUser();
+ if(error||!data.user){location.href="admin.html";return}
+ admin=data.user;
+
+ const {data:esAdmin,error:errAdmin}=await db.rpc("is_admin");
+ if(errAdmin||esAdmin!==true){
+  alert("Esta cuenta no tiene permisos de administrador.");
+  await db.auth.signOut({scope:"local"});
+  location.href="admin.html";
+  return;
+ }
+ await actualizarTodo();
+}
+
+async function actualizarTodo(){
+ await Promise.all([
+  cargarPublicaciones(),
+  cargarCreadores(),
+  cargarEquipo(),
+  cargarConfiguracion(),
+  cargarConversaciones()
+ ]);
+ await cargarResumen();
+}
+
+async function cargarResumen(){
+ const [p,c,e,ch]=await Promise.all([
+  db.from("publicaciones").select("id,votos"),
+  db.from("creator_submissions").select("id"),
+  db.from("team_applications").select("id"),
+  db.from("conversations").select("id")
+ ]);
+ const totalP=p.data||[];
+ el("totalPublicaciones").textContent=totalP.length;
+ el("totalVotos").textContent=totalP.reduce((s,x)=>s+(Number(x.votos)||0),0);
+ el("totalCreadores").textContent=(c.data||[]).length;
+ el("totalEquipo").textContent=(e.data||[]).length;
+ el("totalConversaciones").textContent=(ch.data||[]).length;
+ el("actividad").textContent=
+  "Panel actualizado. Publicaciones: "+totalP.length+
+  " · Solicitudes de creadores: "+(c.data||[]).length+
+  " · Solicitudes de equipo: "+(e.data||[]).length;
+}
+
+/* PUBLICACIONES */
+
+async function cargarPublicaciones(){
+ const cont=el("listaPublicaciones");
+ cont.innerHTML="Cargando...";
+ const {data,error}=await db.from("publicaciones")
+  .select("*").order("creado_en",{ascending:false});
+ if(error){cont.textContent="Error al cargar publicaciones: "+error.message;return}
+ publicaciones=data||[];
+ cont.innerHTML="";
+ if(!publicaciones.length){
+  cont.innerHTML='<p class="vacio">Todavía no hay publicaciones.</p>';return;
+ }
+ publicaciones.forEach(p=>{
+  const div=document.createElement("div");
+  div.className="lista-item";
+  div.innerHTML=`
+   <b>${escapar(p.nombre)}</b>
+   <span class="etiqueta">${escapar(p.estado)}</span>
+   <p>${escapar(p.descripcion)}</p>
+   <small style="color:#aaa">${escapar(p.categoria)} · ${Number(p.votos)||0} votos</small>
+   <div class="fila" style="margin-top:12px">
+    <button class="btn-sec" data-action="estado">Cambiar estado</button>
+    <button class="btn-peligro" data-action="borrar">Eliminar</button>
+   </div>`;
+  div.querySelector('[data-action="estado"]').onclick=()=>cambiarEstado(p);
+  div.querySelector('[data-action="borrar"]').onclick=()=>eliminarPublicacion(p.id);
+  cont.appendChild(div);
+ });
+}
+
+async function agregarPublicacion(){
+ const nombre=el("pubNombre").value.trim();
+ const descripcion=el("pubDescripcion").value.trim();
+ if(!nombre||!descripcion){aviso("estadoPublicacion","Escribe el nombre y la descripción.");return}
+ aviso("estadoPublicacion","Guardando...");
+ const registro={
+  nombre,descripcion,categoria:el("pubCategoria").value,
+  estado:el("pubEstado").value,
+  imagen_path:el("pubImagen").value.trim()||null,
+  archivo_path:el("pubArchivo").value.trim()||null,
+  archivo_nombre:el("pubArchivoNombre").value.trim()||null
+ };
+ const {error}=await db.from("publicaciones").insert(registro);
+ if(error){aviso("estadoPublicacion","No se pudo guardar: "+error.message);return}
+ ["pubNombre","pubDescripcion","pubImagen","pubArchivo","pubArchivoNombre"].forEach(id=>el(id).value="");
+ aviso("estadoPublicacion","Publicación guardada correctamente.");
+ await cargarPublicaciones();
+ await cargarResumen();
+}
+
+async function cambiarEstado(p){
+ const nuevo=p.estado==="Publicado"?"Borrador":"Publicado";
+ const {error}=await db.from("publicaciones").update({estado:nuevo}).eq("id",p.id);
+ if(error){alert(error.message);return}
+ await cargarPublicaciones();
+}
+
+async function eliminarPublicacion(id){
+ if(!confirm("¿Seguro que quieres eliminar esta publicación?"))return;
+ const {error}=await db.from("publicaciones").delete().eq("id",id);
+ if(error){alert(error.message);return}
+ await cargarPublicaciones();
+ await cargarResumen();
+}
+
+/* VOTOS */
+
+async function cargarConfiguracion(){
+ const {data,error}=await db.from("ij_config")
+  .select("votos_activos").eq("id",1).maybeSingle();
+ if(error){
+  aviso("configVotos","Error: "+error.message);
+  aviso("estadoVotosGlobal","No se pudo consultar la configuración.");
+  return;
+ }
+ const activo=data?.votos_activos??true;
+ aviso("configVotos",activo?"Votaciones activadas":"Votaciones desactivadas");
+ aviso("estadoVotosGlobal",activo?"Votaciones generales activadas":"Votaciones generales desactivadas");
+ el("btnVotosGlobal").textContent=activo?"Desactivar votaciones":"Activar votaciones";
+}
+
+async function alternarVotosGlobales(){
+ const {data,error}=await db.from("ij_config")
+  .select("votos_activos").eq("id",1).maybeSingle();
+ if(error){alert(error.message);return}
+ const actual=data?.votos_activos??true;
+ let resultado;
+ if(data){
+  resultado=await db.from("ij_config").update({votos_activos:!actual}).eq("id",1);
+ }else{
+  resultado=await db.from("ij_config").insert({id:1,votos_activos:false});
+ }
+ if(resultado.error){alert(resultado.error.message);return}
+ await cargarConfiguracion();
+}
+
+async function cargarVotos(){
+ const cont=el("listaVotos");
+ cont.innerHTML="Cargando...";
+ const {data,error}=await db.from("publicaciones")
+  .select("id,nombre,votos,votos_activos").order("creado_en",{ascending:false});
+ if(error){cont.textContent=error.message;return}
+ cont.innerHTML="";
+ (data||[]).forEach(p=>{
+  const div=document.createElement("div");
+  div.className="lista-item";
+  div.innerHTML=`
+   <b>${escapar(p.nombre)}</b>
+   <p>Votos registrados: ${Number(p.votos)||0}</p>
+   <span class="etiqueta">${p.votos_activos?"Votos activos":"Votos desactivados"}</span>
+   <div style="margin-top:12px"><button class="btn-sec">${p.votos_activos?"Desactivar votos":"Activar votos"}</button></div>`;
+  div.querySelector("button").onclick=()=>alternarVotosPublicacion(p);
+  cont.appendChild(div);
+ });
+ if(!data?.length)cont.innerHTML='<p class="vacio">No hay publicaciones.</p>';
+}
+
+async function alternarVotosPublicacion(p){
+ const {error}=await db.from("publicaciones")
+  .update({votos_activos:!p.votos_activos}).eq("id",p.id);
+ if(error){alert(error.message);return}
+ await cargarVotos();
+}
+
+/* SOLICITUDES */
+
+function tarjetaSolicitud(tipo,s){
+ const esCreador=tipo==="creador";
+ const nombre=esCreador?s.nombre_creador:s.nombre;
+ const estado=estadoNormal(s.estado);
+ const div=document.createElement("div");
+ div.className="lista-item";
+
+ const detalles=esCreador
+  ?`<b>Creación:</b> ${escapar(s.nombre_creacion)}<br>
+    <b>Tipo:</b> ${escapar(s.tipo)}<br>
+    <b>Correo:</b> ${escapar(s.correo)}<br>
+    <b>Cantidad:</b> ${escapar(s.cantidad)}<br>
+    <b>Descripción:</b> ${escapar(s.descripcion)}`
+  :`<b>Correo:</b> ${escapar(s.correo)}<br>
+    <b>Área:</b> ${escapar(s.area)}<br>
+    <b>Experiencia:</b> ${escapar(s.experiencia)}<br>
+    <b>Mensaje:</b> ${escapar(s.mensaje)}`;
+
+ div.innerHTML=`
+  <b>${escapar(nombre)}</b>
+  <span class="etiqueta ${estado}">${escapar(estado)}</span>
+  <p>${detalles}</p>
+  ${s.motivo_rechazo?`<p style="color:#ff9999"><b>Motivo del rechazo:</b> ${escapar(s.motivo_rechazo)}</p>`:""}
+  <label>Estado de la solicitud</label>
+  <select data-estado>
+   <option value="pendiente">Pendiente</option>
+   <option value="en_revision">En revisión</option>
+   <option value="aceptada">Aceptada</option>
+   <option value="rechazada">Rechazada</option>
+  </select>
+  <div class="fila">
+   <button class="btn-sec" data-guardar>Guardar estado</button>
+   <button class="btn" data-aceptar>Aceptar solicitud</button>
+   <button class="btn-peligro" data-rechazar>Rechazar solicitud</button>
+   <button class="btn-sec" data-chat>Ir al chat</button>
+  </div>
+  <div class="estado" data-info></div>`;
+
+ const select=div.querySelector("[data-estado]");
+ select.value=estado;
+
+ div.querySelector("[data-guardar]").onclick=async()=>{
+  const nuevo=select.value;
+  if(nuevo==="aceptada"){
+   await aceptarSolicitud(tipo,s,div);
+  }else if(nuevo==="rechazada"){
+   await rechazarSolicitud(tipo,s,div);
+  }else{
+   await actualizarEstadoSolicitud(nombreTabla(tipo),s.id,nuevo);
+  }
+ };
+
+ div.querySelector("[data-aceptar]").onclick=()=>aceptarSolicitud(tipo,s,div);
+ div.querySelector("[data-rechazar]").onclick=()=>rechazarSolicitud(tipo,s,div);
+ div.querySelector("[data-chat]").onclick=()=>abrirConversacionSolicitud(tipo,s);
+
+ return div;
+}
+
+async function cargarCreadores(){
+ const cont=el("listaCreadores");
+ cont.innerHTML="Cargando...";
+ const {data,error}=await db.from("creator_submissions")
+  .select("*").order("creado_en",{ascending:false});
+ if(error){cont.textContent="Error: "+error.message;return}
+ solicitudesCreador=data||[];
+ cont.innerHTML="";
+ solicitudesCreador.forEach(s=>cont.appendChild(tarjetaSolicitud("creador",s)));
+ if(!solicitudesCreador.length)cont.innerHTML='<p class="vacio">No hay solicitudes todavía.</p>';
+ await cargarSolicitudesSinChat();
+}
+
+async function cargarEquipo(){
+ const cont=el("listaEquipo");
+ cont.innerHTML="Cargando...";
+ const {data,error}=await db.from("team_applications")
+  .select("*").order("creado_en",{ascending:false});
+ if(error){cont.textContent="Error: "+error.message;return}
+ solicitudesEquipo=data||[];
+ cont.innerHTML="";
+ solicitudesEquipo.forEach(s=>cont.appendChild(tarjetaSolicitud("equipo",s)));
+ if(!solicitudesEquipo.length)cont.innerHTML='<p class="vacio">No hay solicitudes todavía.</p>';
+ await cargarSolicitudesSinChat();
+}
+
+async function actualizarEstadoSolicitud(tabla,id,estado){
+ const {error}=await db.from(tabla).update({estado}).eq("id",id);
+ if(error){alert("No se pudo actualizar: "+error.message);return}
+ alert("Estado actualizado.");
+ await recargarSolicitudes();
+}
+
+async function aceptarSolicitud(tipo,s,tarjeta){
+ if(esAceptada(s)){
+  await abrirConversacionSolicitud(tipo,s);
+  return;
+ }
+
+ if(!confirm("¿Aceptar esta solicitud? Se habilitará la conversación privada."))return;
+
+ const tabla=nombreTabla(tipo);
+ const {error}=await db.from(tabla)
+  .update({estado:"aceptada",motivo_rechazo:null})
+  .eq("id",s.id);
+
+ if(error){
+  alert("No se pudo aceptar la solicitud: "+error.message);
+  return;
+ }
+
+ s.estado="aceptada";
+ s.motivo_rechazo=null;
+
+ await recargarSolicitudes();
+
+ if(!s.user_id){
+  alert("Solicitud aceptada, pero todavía no tiene una cuenta vinculada. Cuando la persona vincule su cuenta, podrás abrir el chat.");
+  return;
+ }
+
+ await abrirConversacionSolicitud(tipo,s);
+}
+
+async function rechazarSolicitud(tipo,s,tarjeta){
+ const motivo=tarjeta.querySelector("[data-motivo]")?.value?.trim()
+  ||prompt("Escribe el motivo del rechazo (opcional):");
+
+ if(motivo===null)return;
+
+ if(!confirm("¿Confirmas el rechazo de esta solicitud?"))return;
+
+ const {error}=await db.from(nombreTabla(tipo))
+  .update({estado:"rechazada",motivo_rechazo:motivo||null})
+  .eq("id",s.id);
+
+ if(error){
+  alert("No se pudo rechazar la solicitud: "+error.message);
+  return;
+ }
+
+ alert("Solicitud rechazada. El motivo quedó guardado.");
+ await recargarSolicitudes();
+}
+
+async function recargarSolicitudes(){
+ await Promise.all([cargarCreadores(),cargarEquipo()]);
+ await cargarConversaciones();
+ await cargarResumen();
+}
+
+/* CONVERSACIONES */
+
+async function cargarConversaciones(){
+ const {data,error}=await db.from("conversations")
+  .select("*").order("creado_en",{ascending:false});
+ if(error){
+  el("listaChats").textContent="Error: "+error.message;
+  return;
+ }
+ conversaciones=data||[];
+ el("totalConversaciones").textContent=conversaciones.length;
+ pintarConversaciones();
+ await cargarSolicitudesSinChat();
+}
+
+async function cargarMensajesPanel(){
+ await cargarCreadores();
+ await cargarEquipo();
+ await cargarConversaciones();
+}
+
+function nombreConversacion(c){
+ if(c.solicitud_creador){
+  const s=solicitudesCreador.find(x=>x.id===c.solicitud_creador);
+  if(s)return nombrePersona("creador",s);
+ }
+ if(c.solicitud_equipo){
+  const s=solicitudesEquipo.find(x=>x.id===c.solicitud_equipo);
+  if(s)return nombrePersona("equipo",s);
+ }
+ return c.asunto||"Conversación";
+}
+
+function pintarConversaciones(){
+ const cont=el("listaChats");
+ cont.innerHTML="";
+ conversaciones.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="chat-persona"+(chatActual===c.id?" seleccionado":"");
+  b.textContent=nombreConversacion(c);
+  b.onclick=()=>seleccionarChat(c);
+  cont.appendChild(b);
+ });
+ if(!conversaciones.length)cont.innerHTML='<p class="vacio">Todavía no hay conversaciones.</p>';
+}
+
+async function abrirConversacionSolicitud(tipo,s){
+ if(!esAceptada(s)){
+  alert("Primero debes aceptar esta solicitud para habilitar el chat.");
+  return;
+ }
+
+ const participante=s.user_id;
+ if(!participante){
+  alert("Esta persona todavía no ha vinculado su cuenta. Debe crear su cuenta usando el mismo correo de su solicitud y confirmar su correo.");
+  return;
+ }
+
+ const columna=columnaSolicitud(tipo);
+ const {data,error}=await db.from("conversations")
+  .select("*").eq(columna,s.id).maybeSingle();
+
+ if(error){
+  alert("No se pudo consultar la conversación: "+error.message);
+  return;
+ }
+
+ let c=data;
+
+ if(!c){
+  const registro={
+   [columna]:s.id,
+   participante_id:participante,
+   asunto:tipo==="creador"?"Chat con "+s.nombre_creador:"Colaboración con "+s.nombre
+  };
+  const creado=await db.from("conversations")
+   .insert(registro).select("*").single();
+
+  if(creado.error){
+   alert("No se pudo crear el chat: "+creado.error.message);
+   return;
+  }
+  c=creado.data;
+ }else if(c.participante_id!==participante){
+  const actualizado=await db.from("conversations")
+   .update({participante_id:participante})
+   .eq("id",c.id).select("*").single();
+
+  if(actualizado.error){
+   alert("No se pudo vincular el chat: "+actualizado.error.message);
+   return;
+  }
+  c=actualizado.data;
+ }
+
+ await cargarConversaciones();
+ mostrar("mensajes",document.querySelectorAll(".nav")[3]);
+ await seleccionarChat(c);
+}
+
+async function cargarSolicitudesSinChat(){
+ const cont=el("solicitudesSinChat");
+ if(!cont)return;
+
+ const creadorSin=solicitudesCreador.filter(s=>
+  esAceptada(s)&&s.user_id&&
+  !conversaciones.some(c=>c.solicitud_creador===s.id)
+ );
+ const equipoSin=solicitudesEquipo.filter(s=>
+  esAceptada(s)&&s.user_id&&
+  !conversaciones.some(c=>c.solicitud_equipo===s.id)
+ );
+
+ cont.innerHTML="";
+
+ [...creadorSin.map(s=>({tipo:"creador",s})),
+  ...equipoSin.map(s=>({tipo:"equipo",s}))].forEach(x=>{
+  const div=document.createElement("div");
+  div.className="lista-item";
+  const nombre=x.tipo==="creador"?x.s.nombre_creador:x.s.nombre;
+  div.innerHTML="<b>"+escapar(nombre)+"</b><p>"+
+   (x.tipo==="creador"?"Solicitud de creación aceptada":"Solicitud de equipo aceptada")+
+   "</p><button class='btn'>Crear conversación</button>";
+  div.querySelector("button").onclick=()=>abrirConversacionSolicitud(x.tipo,x.s);
+  cont.appendChild(div);
+ });
+
+ if(!cont.children.length){
+  cont.innerHTML='<p class="vacio">No hay solicitudes aceptadas pendientes de conversación.</p>';
+ }
+}
+
+async function seleccionarChat(c){
+ chatActual=c.id;
+ el("chatTitulo").textContent=nombreConversacion(c);
+ el("mensajeTexto").disabled=false;
+ el("btnEnviar").disabled=false;
+ aviso("estadoChat","");
+ pintarConversaciones();
+ await cargarMensajes();
+}
+
+async function cargarMensajes(){
+ if(!chatActual)return;
+ const cont=el("mensajes");
+ cont.innerHTML="<p class='vacio'>Cargando mensajes...</p>";
+
+ const {data,error}=await db.from("messages")
+  .select("*").eq("conversacion_id",chatActual)
+  .order("enviado_en",{ascending:true});
+
+ if(error){cont.textContent="Error al cargar mensajes: "+error.message;return}
+ cont.innerHTML="";
+ (data||[]).forEach(m=>{
+  const div=document.createElement("div");
+  div.className="mensaje "+(m.remitente==="admin"?"admin":"");
+  const autor=m.remitente==="admin"?"IJ Creations":"Creador";
+  div.innerHTML="<b>"+autor+"</b><br>"+escapar(m.contenido)+
+   "<small>"+(m.enviado_en?new Date(m.enviado_en).toLocaleString():"")+"</small>";
+  cont.appendChild(div);
+ });
+ if(!data?.length)cont.innerHTML='<p class="vacio">Esta conversación todavía no tiene mensajes.</p>';
+ cont.scrollTop=cont.scrollHeight;
+}
+
+async function enviarMensajeAdmin(){
+ const contenido=el("mensajeTexto").value.trim();
+ if(!contenido||!chatActual||!admin)return;
+
+ el("btnEnviar").disabled=true;
+ aviso("estadoChat","Enviando...");
+
+ const {error}=await db.from("messages").insert({
+  conversacion_id:chatActual,
+  remitente:"admin",
+  remitente_id:admin.id,
+  contenido
+ });
+
+ el("btnEnviar").disabled=false;
+ if(error){aviso("estadoChat","No se pudo enviar: "+error.message);return}
+ el("mensajeTexto").value="";
+ aviso("estadoChat","Mensaje enviado.");
+ await cargarMensajes();
+}
+
+/* SALIR */
+
+async function salir(){
+ await db.auth.signOut({scope:"local"});
+ location.href="admin.html";
+}
+
+iniciarPanel();
+</script>
+</body>
+</html>

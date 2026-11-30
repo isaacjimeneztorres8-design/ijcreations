@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IJ Creations | Categorías y comunidad</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: white;
+  background:
+    radial-gradient(ellipse at 10% 15%, rgba(255,105,0,.19), transparent 38%),
+    radial-gradient(ellipse at 90% 45%, rgba(255,75,0,.12), transparent 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(255,135,0,.12), transparent 45%),
+    linear-gradient(135deg,#100d0a,#17100b 45%,#090909);
+}
+
+header {
+  padding: 22px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,130,30,.2);
+  background: rgba(10,10,10,.45);
+  backdrop-filter: blur(12px);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.logo-icon {
+  width: 43px;
+  height: 43px;
+  transform: rotate(45deg);
+  border: 2px solid #ff7900;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 18px rgba(255,110,0,.4);
+}
+
+.logo-icon span {
+  transform: rotate(-45deg);
+  color: #ff8b26;
+}
+
+.back {
+  color: #ff9a42;
+  text-decoration: none;
+  border: 1px solid rgba(255,130,30,.4);
+  padding: 10px 17px;
+  border-radius: 10px;
+}
+
+main {
+  width: 90%;
+  max-width: 1150px;
+  margin: auto;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 15px 45px;
+}
+
+.hero h1 {
+  font-size: clamp(32px,6vw,52px);
+  margin-bottom: 14px;
+}
+
+.hero h1 span {
+  color: #ff8a22;
+  text-shadow: 0 0 25px rgba(255,110,0,.4);
+}
+
+.hero p {
+  color: #c2b8ae;
+  line-height: 1.7;
+}
+
+.section {
+  margin: 25px 0 65px;
+}
+
+.section-title {
+  font-size: 29px;
+  margin-bottom: 12px;
+}
+
+.section-title span {
+  color: #ff8a22;
+}
+
+.section-description {
+  color: #aaa;
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 20px;
+}
+
+.category {
+  position: relative;
+  overflow: hidden;
+  padding: 27px 22px;
+  min-height: 155px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,130,30,.22);
+  background: linear-gradient(145deg,rgba(40,29,19,.94),rgba(17,15,13,.94));
+  transition: .3s;
+}
+
+.category:hover {
+  transform: translateY(-5px);
+  border-color: #ff830e;
+  box-shadow: 0 0 25px rgba(255,110,0,.15);
+}
+
+.category .emoji {
+  font-size: 34px;
+  margin-bottom: 15px;
+}
+
+.category h3 {
+  margin-bottom: 9px;
+}
+
+.category p {
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* VOTACIONES */
+
+.voting-section {
+  padding: 30px;
+  border-radius: 22px;
+  border: 1px solid rgba(255,130,30,.3);
+  background:
+    radial-gradient(circle at 50% 0%,rgba(255,112,0,.13),transparent 55%),
+    rgba(20,16,12,.85);
+  box-shadow: 0 10px 40px rgba(0,0,0,.25);
+}
+
+.voting-heading {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.voting-heading h2 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.voting-heading h2 span {
+  color: #ff8a22;
+}
+
+.voting-heading p {
+  color: #b8aea4;
+  line-height: 1.6;
+}
+
+.poll {
+  margin-top: 25px;
+}
+
+.poll h3 {
+  text-align: center;
+  margin-bottom: 22px;
+  font-size: 22px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 20px;
+  max-width: 760px;
+  margin: auto;
+}
+
+.option {
+  overflow: hidden;
+  border-radius: 17px;
+  background: rgba(9,9,9,.75);
+  border: 1px solid rgba(255,130,30,.24);
+  text-align: center;
+}
+
+.option img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+  background: #21170f;
+}
+
+.option-content {
+  padding: 18px;
+}
+
+.option h4 {
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.vote-count {
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.vote-button {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  background: linear-gradient(100deg,#ff7900,#ffad35);
+  transition: .2s;
+}
+
+.vote-button:hover {
+  filter: brightness(1.15);
+  transform: scale(1.02);
+}
+
+.vote-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.status {
+  text-align: center;
+  color: #ffb36a;
+  margin: 20px 0 0;
+  line-height: 1.5;
+}
+
+.no-polls {
+  text-align: center;
+  color: #aaa;
+  padding: 30px 10px;
+  border: 1px dashed rgba(255,130,30,.3);
+  border-radius: 15px;
+  line-height: 1.7;
+}
+
+/* IDEAS */
+
+.ideas-box {
+  padding: 27px;
+  border: 1px solid rgba(255,130,30,.25);
+  border-radius: 20px;
+  background: rgba(20,16,12,.8);
+}
+
+.ideas-form {
+  display: grid;
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 14px;
+  color: white;
+  border-radius: 10px;
+  border: 1px solid rgba(255,130,30,.25);
+  background: rgba(5,5,5,.7);
+  outline: none;
+  font-family: Arial,sans-serif;
+}
+
+input:focus, textarea:focus {
+  border-color: #ff8a22;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.send-button {
+  border: none;
+  padding: 14px;
+  border-radius: 10px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  background: linear-gradient(100deg,#f36c00,#ff9e29);
+}
+
+.idea {
+  border-top: 1px solid rgba(255,130,30,.2);
+  padding: 17px 5px;
+}
+
+.idea strong {
+  color: #ff9a42;
+}
+
+.idea p {
+  color: #ddd;
+  margin-top: 8px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.empty-ideas {
+  color: #999;
+  text-align: center;
+  padding: 15px;
+}
+
+footer {
+  text-align: center;
+  color: #888;
+  padding: 30px 15px;
+  border-top: 1px solid rgba(255,130,30,.15);
+}
+
+@media(max-width:600px) {
+  header {
+    padding: 17px 5%;
+  }
+
+  .logo {
+    font-size: 18px;
+  }
+
+  .options {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .option img {
+    height: 135px;
+  }
+
+  .option-content {
+    padding: 12px 9px;
+  }
+
+  .option h4 {
+    font-size: 15px;
+  }
+
+  .vote-button {
+    padding: 11px 5px;
+    font-size: 12px;
+  }
+
+  .voting-section {
+    padding: 18px 12px;
+  }
+
+  .ideas-box {
+    padding: 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon"><span>IJ</span></div>
+    IJ CREATIONS
+  </div>
+  <a class="back" href="index.html">Volver</a>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>Explora <span>IJ Creations</span></h1>
+    <p>Descubre proyectos, participa en las votaciones y comparte tus propias ideas.</p>
+  </section>
+
+  <!-- CATEGORÍAS -->
+
+  <section class="section">
+    <h2 class="section-title">Nuestras <span>categorías</span></h2>
+    <p class="section-description">Explora los diferentes proyectos y complementos.</p>
+
+    <div class="categories">
+      <div class="category">
+        <div class="emoji">🎒</div>
+        <h3>Mochilas</h3>
+        <p>Complementos para llevar tus aventuras a otro nivel.</p>
+      </div>
+
+      <div class="category">
+        <div class="emoji">🤖</div>
+        <h3>Mobs ayudantes</h3>
+        <p>Compañeros que pueden acompañarte en Minecraft.</p>
+      </div>
+
+      <div class="category">
+        <div class="emoji">🐉</div>
+        <h3>Criaturas</h3>
+        <p>Nuevas criaturas y experiencias para tus mundos.</p>
+      </div>
+
+      <div class="category">
+        <div class="emoji">📦</div>
+        <h3>Otros proyectos</h3>
+        <p>Descubre más creaciones de IJ Creations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUNTO DE VOTACIONES -->
+
+  <section class="section voting-section" id="votaciones">
+
+    <div class="voting-heading">
+      <h2>🗳️ <span>Votaciones</span></h2>
+      <p>¡Tu opinión cuenta! Elige cuál de estos proyectos te gustaría ver en IJ Creations.</p>
+    </div>
+
+    <div id="zonaVotos">
+      <div class="no-polls">Cargando votaciones...</div>
+    </div>
+
+    <p class="status" id="estadoVoto" aria-live="polite"></p>
+
+  </section>
+
+  <!-- IDEAS Y OPINIONES -->
+
+  <section class="section" id="opiniones">
+    <h2 class="section-title">Tus <span>ideas y opiniones</span></h2>
+    <p class="section-description">
+      ¿Tienes una idea diferente? Compártela con la comunidad.
+    </p>
+
+    <div class="ideas-box">
+
+      <form class="ideas-form" id="formIdea">
+        <input id="nombreIdea" maxlength="40" placeholder="Tu nombre (opcional)">
+        <textarea id="textoIdea" maxlength="1000" required placeholder="Escribe tu idea o propuesta..."></textarea>
+        <button class="send-button" type="submit">ENVIAR MI IDEA</button>
+      </form>
+
+      <p class="status" id="estadoIdea" aria-live="polite"></p>
+
+      <h3 style="margin-bottom:15px">Ideas de la comunidad</h3>
+      <div id="listaIdeas">
+        <p class="empty-ideas">Cargando ideas...</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 IJ Creations · Creando nuevas aventuras
+</footer>
+
+<script>
+const SUPABASE_URL = "https://yfthtqpwxkojgcnnqnts.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IO8VP4GYpJ9yHGwMKXXoPA_d4q3r4Zu";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const zonaVotos = document.getElementById("zonaVotos");
+const estadoVoto = document.getElementById("estadoVoto");
+
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, letra => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[letra]);
+}
+
+function obtenerVisitante() {
+  let id = localStorage.getItem("ij_visitante_id");
+
+  if (!id) {
+    id = crypto.randomUUID
+      ? crypto.randomUUID()
+      : "ij-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+
+    localStorage.setItem("ij_visitante_id", id);
+  }
+
+  return id;
+}
+
+function votoGuardado(id) {
+  return localStorage.getItem("ij_voto_" + id) === "si";
+}
+
+async function cargarVotaciones() {
+  zonaVotos.innerHTML = '<div class="no-polls">Cargando votaciones...</div>';
+
+  try {
+    // Se comprueba el interruptor general de administración.
+    const { data: config, error: configError } = await db
+      .from("ij_config")
+      .select("votos_activos")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (configError) throw configError;
+
+    if (config && config.votos_activos === false) {
+      zonaVotos.innerHTML =
+        '<div class="no-polls">Las votaciones están desactivadas por el administrador.</div>';
+      return;
+    }
+
+    const { data: votaciones, error } = await db
+      .from("votaciones")
+      .select("id,titulo,votacion_opciones(id,nombre,imagen_url,votos)")
+      .eq("activa", true)
+      .order("creado_en", { ascending: false });
+
+    if (error) throw error;
+
+    const validas = (votaciones || []).filter(v =>
+      v.votacion_opciones && v.votacion_opciones.length === 2
+    );
+
+    if (!validas.length) {
+      zonaVotos.innerHTML =
+        '<div class="no-polls">Todavía no hay votaciones disponibles.<br>¡Pronto podrás participar!</div>';
+      return;
+    }
+
+    zonaVotos.innerHTML = "";
+
+    validas.forEach(votacion => {
+      const opciones = votacion.votacion_opciones;
+      const yaVoto = votoGuardado(votacion.id);
+
+      const poll = document.createElement("div");
+      poll.className = "poll";
+
+      poll.innerHTML = `
+        <h3>${escapar(votacion.titulo)}</h3>
+        <div class="options">
+          ${opciones.map(opcion => `
+            <article class="option">
+              <img
+                src="${escapar(opcion.imagen_url)}"
+                alt="${escapar(opcion.nombre)}"
+                loading="lazy"
+                onerror="this.style.display='none'"
+              >
+              <div class="option-content">
+                <h4>${escapar(opcion.nombre)}</h4>
+                <p class="vote-count">${Number(opcion.votos) || 0} votos</p>
+                <button
+                  class="vote-button"
+                  data-poll="${escapar(votacion.id)}"
+                  data-option="${escapar(opcion.id)}"
+                  ${yaVoto ? "disabled" : ""}
+                >
+                  ${yaVoto ? "YA VOTASTE" : "VOTAR"}
+                </button>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      `;
+
+      zonaVotos.appendChild(poll);
+    });
+
+    zonaVotos.querySelectorAll(".vote-button").forEach(boton => {
+      boton.addEventListener("click", () => {
+        registrarVoto(boton.dataset.poll, boton.dataset.option);
+      });
+    });
+
+  } catch (error) {
+    console.error("Error cargando votaciones:", error);
+
+    zonaVotos.innerHTML =
+      '<div class="no-polls">No se pudieron cargar las votaciones. Revisa las tablas y los permisos de Supabase.</div>';
+  }
+}
+
+async function registrarVoto(votacionId, opcionId) {
+  if (votoGuardado(votacionId)) {
+    estadoVoto.textContent = "Ya has votado en esta votación.";
+    return;
+  }
+
+  estadoVoto.textContent = "Registrando tu voto...";
+
+  try {
+    const { data, error } = await db.rpc("registrar_voto_ij", {
+      p_votacion_id: votacionId,
+      p_opcion_id: opcionId,
+      p_visitante_id: obtenerVisitante()
+    });
+
+    if (error) throw error;
+
+    if (data !== true) {
+      estadoVoto.textContent = "No se pudo registrar tu voto.";
+      return;
+    }
+
+    localStorage.setItem("ij_voto_" + votacionId, "si");
+    estadoVoto.textContent = "¡Tu voto se registró correctamente!";
+
+    await cargarVotaciones();
+
+  } catch (error) {
+    console.error("Error registrando voto:", error);
+    estadoVoto.textContent = "No se pudo registrar el voto. Inténtalo nuevamente.";
+  }
+}
+
+// IDEAS DE LA COMUNIDAD
+
+async function cargarIdeas() {
+  const lista = document.getElementById("listaIdeas");
+
+  try {
+    const { data, error } = await db
+      .from("ideas_comunidad")
+      .select("id,nombre,idea,creado_en")
+      .order("creado_en", { ascending: false })
+      .limit(30);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      lista.innerHTML = '<p class="empty-ideas">Todavía no hay ideas. ¡Sé el primero en compartir una!</p>';
+      return;
+    }
+
+    lista.innerHTML = data.map(item => `
+      <article class="idea">
+        <strong>${escapar(item.nombre)}</strong>
+        <p>${escapar(item.idea)}</p>
+      </article>
+    `).join("");
+
+  } catch (error) {
+    console.error("Error cargando ideas:", error);
+    lista.innerHTML = '<p class="empty-ideas">No se pudieron cargar las ideas.</p>';
+  }
+}
+
+document.getElementById("formIdea").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const nombre = document.getElementById("nombreIdea").value.trim() || "Visitante";
+  const idea = document.getElementById("textoIdea").value.trim();
+  const estado = document.getElementById("estadoIdea");
+  const boton = e.target.querySelector("button");
+
+  if (idea.length < 5) {
+    estado.textContent = "Escribe una idea de al menos 5 caracteres.";
+    return;
+  }
+
+  boton.disabled = true;
+  estado.textContent = "Enviando tu idea...";
+
+  try {
+    const { error } = await db
+      .from("ideas_comunidad")
+      .insert([{ nombre, idea }]);
+
+    if (error) throw error;
+
+    e.target.reset();
+    estado.textContent = "¡Tu idea fue enviada correctamente!";
+    await cargarIdeas();
+
+  } catch (error) {
+    console.error("Error enviando idea:", error);
+    estado.textContent = "No se pudo enviar tu idea. Inténtalo nuevamente.";
+  } finally {
+    boton.disabled = false;
+  }
+});
+
+cargarVotaciones();
+cargarIdeas();
+</script>
+
+</body>
+</html>

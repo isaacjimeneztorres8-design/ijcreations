@@ -1,0 +1,771 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IJ Creations | Categorías y comunidad</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;font-family:Arial,sans-serif;color:white;
+  background:
+    radial-gradient(ellipse at 10% 15%,rgba(255,105,0,.19),transparent 38%),
+    radial-gradient(ellipse at 90% 45%,rgba(255,75,0,.12),transparent 38%),
+    linear-gradient(135deg,#100d0a,#17100b 45%,#090909);
+}
+header{
+  padding:20px 7%;display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid rgba(255,130,30,.2);
+  background:rgba(10,10,10,.75);
+}
+.logo{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:bold}
+.logo-icon{
+  width:43px;height:43px;transform:rotate(45deg);
+  border:2px solid #ff7900;border-radius:9px;
+  display:grid;place-items:center;box-shadow:0 0 18px rgba(255,110,0,.4);
+}
+.logo-icon span{transform:rotate(-45deg);color:#ff8b26}
+.back,.back-button{
+  color:#ffad55;text-decoration:none;border:1px solid rgba(255,130,30,.4);
+  padding:10px 17px;border-radius:10px;background:transparent;
+  cursor:pointer;font-size:14px;font-weight:bold;
+}
+main{width:92%;max-width:1150px;margin:auto}
+.hero{text-align:center;padding:60px 15px 40px}
+.hero h1{font-size:clamp(32px,6vw,52px);margin-bottom:14px}
+.hero h1 span,.section-title span,.voting-heading h2 span{color:#ff8a22}
+.hero p,.section-description{color:#c2b8ae;line-height:1.7}
+.section{margin:25px 0 60px}
+.section-title{font-size:29px;margin-bottom:12px}
+.section-description{margin-bottom:25px}
+.categories{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;
+}
+.category{
+  cursor:pointer;text-align:left;color:white;padding:25px 22px;min-height:155px;
+  border-radius:18px;border:1px solid rgba(255,130,30,.22);
+  background:linear-gradient(145deg,rgba(40,29,19,.94),rgba(17,15,13,.94));
+}
+.category:hover{border-color:#ff830e;box-shadow:0 0 20px rgba(255,110,0,.18)}
+.category .emoji{font-size:34px;margin-bottom:14px}
+.category h3{margin-bottom:9px;font-size:19px}
+.category p{color:#aaa;font-size:14px;line-height:1.5}
+.view{display:none}
+.view.active{display:block}
+.view-header{
+  display:flex;align-items:center;gap:15px;margin:35px 0 25px;flex-wrap:wrap;
+}
+.view-header h2{color:#ff982f;font-size:27px}
+.view-header p{color:#aaa;line-height:1.5;margin-top:7px}
+
+/* PUBLICACIONES HORIZONTALES */
+.publications{display:flex;flex-direction:column;gap:14px}
+.publication{
+  display:flex;align-items:stretch;gap:17px;min-height:125px;
+  padding:12px;overflow:hidden;border:1px solid rgba(255,130,30,.22);
+  border-radius:15px;background:rgba(8,8,8,.78);
+  transition:.2s;
+}
+.publication:hover{border-color:#ff830e;box-shadow:0 0 17px rgba(255,110,0,.12)}
+.publication-image{
+  width:145px;min-width:145px;height:125px;object-fit:cover;
+  border-radius:10px;background:#21170f;
+}
+.publication-content{
+  flex:1;min-width:0;display:flex;flex-direction:column;
+  justify-content:center;padding:5px 5px 5px 0;
+}
+.publication h3{color:#ffad55;margin-bottom:7px;font-size:19px}
+.publication p{
+  color:#bbb;font-size:14px;line-height:1.5;overflow-wrap:anywhere;
+}
+.publication-meta{color:#ffb36a;font-size:12px;margin-top:8px}
+.details-button{
+  align-self:flex-start;margin-top:12px;padding:10px 17px;border:0;
+  border-radius:9px;color:white;font-weight:bold;cursor:pointer;
+  background:linear-gradient(100deg,#f36c00,#ff9e29);
+}
+.empty-catalogue,.no-polls{
+  text-align:center;color:#aaa;padding:30px 12px;
+  border:1px dashed rgba(255,130,30,.3);border-radius:15px;line-height:1.7;
+}
+.loading{color:#ffb36a;text-align:center;padding:25px}
+
+/* DETALLES */
+.detail-box{
+  max-width:900px;margin:20px auto 60px;border:1px solid rgba(255,130,30,.25);
+  border-radius:20px;overflow:hidden;background:rgba(20,16,12,.85);
+}
+.detail-content{padding:25px}
+.detail-content h2{color:#ffad55;font-size:28px;margin-bottom:12px}
+.detail-description{
+  color:#ccc;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.detail-label{color:#ff9a42;font-weight:bold;margin:22px 0 10px}
+.gallery{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;margin-top:14px;
+}
+.gallery img{
+  width:100%;height:180px;object-fit:cover;border-radius:12px;
+  border:1px solid rgba(255,130,30,.2);background:#100d0a;cursor:pointer;
+}
+.file-link{
+  display:block;text-align:center;margin-top:22px;padding:14px;
+  border-radius:9px;color:white;text-decoration:none;font-weight:bold;
+  background:linear-gradient(100deg,#f36c00,#ff9e29);
+}
+.no-file{color:#999;font-size:14px;margin-top:12px}
+
+/* COMENTARIOS Y ESTRELLAS */
+.community-box{
+  margin-top:28px;padding:22px;border-radius:16px;
+  border:1px solid rgba(255,130,30,.22);background:rgba(5,5,5,.35);
+}
+.community-box h3{color:#ffad55;margin-bottom:12px}
+.rating-summary{color:#ccc;margin-bottom:15px;line-height:1.6}
+.stars{display:flex;gap:7px;margin:12px 0}
+.star{
+  border:0;background:transparent;color:#555;font-size:34px;
+  cursor:pointer;padding:0;line-height:1;
+}
+.star.selected,.star:hover{color:#ffad22}
+.rating-note,.community-status{color:#ffb36a;font-size:13px;margin-top:10px}
+.comment-form{display:grid;gap:11px;margin:15px 0 22px}
+input,textarea{
+  width:100%;padding:13px;color:white;border-radius:10px;
+  border:1px solid rgba(255,130,30,.25);background:rgba(5,5,5,.7);
+  outline:none;font-family:Arial,sans-serif;
+}
+input:focus,textarea:focus{border-color:#ff8a22}
+textarea{min-height:100px;resize:vertical}
+.send-button{
+  border:0;border-radius:10px;padding:13px;color:white;
+  font-weight:bold;cursor:pointer;background:linear-gradient(100deg,#ff7900,#ffad35);
+}
+.send-button:disabled{opacity:.5;cursor:not-allowed}
+.comment{
+  border-top:1px solid rgba(255,130,30,.18);padding:15px 3px;
+}
+.comment strong{color:#ffad55}
+.comment small{color:#888;margin-left:8px}
+.comment p{color:#ddd;margin-top:8px;line-height:1.6;overflow-wrap:anywhere}
+.empty-comments{color:#999;text-align:center;padding:15px}
+.image-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);
+  z-index:20;align-items:center;justify-content:center;padding:20px;
+}
+.image-overlay.open{display:flex}
+.image-overlay img{max-width:95%;max-height:90vh;object-fit:contain}
+.image-overlay button{
+  position:absolute;top:18px;right:20px;background:#ff7900;
+  color:white;border:0;border-radius:8px;padding:10px 15px;cursor:pointer;
+}
+
+/* VOTACIONES E IDEAS */
+.voting-section{
+  padding:30px;border-radius:22px;border:1px solid rgba(255,130,30,.3);
+  background:radial-gradient(circle at 50% 0%,rgba(255,112,0,.13),transparent 55%),rgba(20,16,12,.85);
+}
+.voting-heading{text-align:center;margin-bottom:28px}
+.voting-heading h2{font-size:30px;margin-bottom:10px}
+.voting-heading p{color:#b8aea4;line-height:1.6}
+.poll{margin-top:25px}
+.poll h3{text-align:center;margin-bottom:22px;font-size:22px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:760px;margin:auto}
+.option{overflow:hidden;border-radius:17px;background:rgba(9,9,9,.75);border:1px solid rgba(255,130,30,.24);text-align:center}
+.option img{width:100%;height:210px;object-fit:cover;display:block;background:#21170f}
+.option-content{padding:18px}
+.option h4{font-size:19px;margin-bottom:12px}
+.vote-count{color:#aaa;font-size:13px;margin-bottom:14px}
+.vote-button{
+  width:100%;border:none;border-radius:10px;padding:13px;color:white;
+  font-weight:bold;cursor:pointer;background:linear-gradient(100deg,#ff7900,#ffad35);
+}
+.vote-button:disabled{opacity:.5;cursor:not-allowed}
+.status{text-align:center;color:#ffb36a;margin:20px 0 0;line-height:1.5}
+.ideas-box{
+  padding:27px;border:1px solid rgba(255,130,30,.25);
+  border-radius:20px;background:rgba(20,16,12,.8);
+}
+.ideas-form{display:grid;gap:13px;margin-bottom:25px}
+.idea{border-top:1px solid rgba(255,130,30,.2);padding:17px 5px}
+.idea strong{color:#ff9a42}
+.idea p{color:#ddd;margin-top:8px;line-height:1.5;overflow-wrap:anywhere}
+.empty-ideas{color:#999;text-align:center;padding:15px}
+footer{text-align:center;color:#888;padding:30px 15px;border-top:1px solid rgba(255,130,30,.15)}
+
+@media(max-width:600px){
+  header{padding:17px 5%}.logo{font-size:18px}
+  .publication{gap:11px;padding:9px;min-height:105px}
+  .publication-image{width:105px;min-width:105px;height:105px}
+  .publication h3{font-size:16px}
+  .publication p{font-size:12px}
+  .publication-meta{font-size:11px}
+  .details-button{padding:9px 12px;font-size:12px}
+  .options{gap:10px}
+  .option img{height:135px}
+  .option-content{padding:12px 9px}
+  .option h4{font-size:15px}
+  .vote-button{padding:11px 5px;font-size:12px}
+  .voting-section,.ideas-box{padding:18px 12px}
+  .detail-content{padding:18px}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gallery img{height:140px}
+  .star{font-size:30px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon"><span>IJ</span></div>
+    IJ CREATIONS
+  </div>
+  <a class="back" href="index.html">Volver</a>
+</header>
+
+<main>
+
+<div class="view active" id="mainView">
+  <section class="hero">
+    <h1>Explora <span>IJ Creations</span></h1>
+    <p>Descubre proyectos, participa en las votaciones y comparte tus propias ideas.</p>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Nuestras <span>categorías</span></h2>
+    <p class="section-description">Selecciona una categoría para descubrir las creaciones disponibles.</p>
+    <div class="categories">
+      <button class="category" data-category="Mobs ayudantes">
+        <div class="emoji">🤖</div><h3>Mobs ayudantes</h3>
+        <p>Compañeros que pueden acompañarte en Minecraft.</p>
+      </button>
+      <button class="category" data-category="Criaturas">
+        <div class="emoji">🐉</div><h3>Criaturas</h3>
+        <p>Nuevas criaturas y experiencias para tus mundos.</p>
+      </button>
+      <button class="category" data-category="Mapas y mundos">
+        <div class="emoji">🗺️</div><h3>Mapas y mundos</h3>
+        <p>Explora nuevos lugares, aventuras y mundos de Minecraft.</p>
+      </button>
+      <button class="category" data-category="Otros proyectos">
+        <div class="emoji">📦</div><h3>Otros proyectos</h3>
+        <p>Descubre más creaciones de IJ Creations.</p>
+      </button>
+    </div>
+  </section>
+
+  <section class="section voting-section" id="votaciones">
+    <div class="voting-heading">
+      <h2>🗳️ <span>Votaciones</span></h2>
+      <p>¡Tu opinión cuenta! Elige cuál de estos proyectos te gustaría ver en IJ Creations.</p>
+    </div>
+    <div id="zonaVotos"><div class="no-polls">Cargando votaciones...</div></div>
+    <p class="status" id="estadoVoto" aria-live="polite"></p>
+  </section>
+
+  <section class="section" id="opiniones">
+    <h2 class="section-title">Tus <span>ideas y opiniones</span></h2>
+    <p class="section-description">¿Tienes una idea diferente? Compártela con la comunidad.</p>
+    <div class="ideas-box">
+      <form class="ideas-form" id="formIdea">
+        <input id="nombreIdea" maxlength="40" placeholder="Tu nombre (opcional)">
+        <textarea id="textoIdea" maxlength="1000" required placeholder="Escribe tu idea o propuesta..."></textarea>
+        <button class="send-button" type="submit">ENVIAR MI IDEA</button>
+      </form>
+      <p class="status" id="estadoIdea" aria-live="polite"></p>
+      <h3 style="margin-bottom:15px">Ideas de la comunidad</h3>
+      <div id="listaIdeas"><p class="empty-ideas">Cargando ideas...</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="view" id="catalogueView">
+  <div class="view-header">
+    <button class="back-button" id="backCategories">← VOLVER A CATEGORÍAS</button>
+    <div>
+      <h2 id="catalogueTitle">Creaciones</h2>
+      <p id="catalogueDescription">Publicaciones disponibles en esta categoría.</p>
+    </div>
+  </div>
+  <div id="publicationList"><p class="loading">Cargando publicaciones...</p></div>
+</div>
+
+<div class="view" id="detailView">
+  <div class="view-header">
+    <button class="back-button" id="backCatalogue">← VOLVER AL CATÁLOGO</button>
+  </div>
+  <div class="detail-box" id="detailContent"></div>
+</div>
+
+</main>
+
+<div class="image-overlay" id="imageOverlay">
+  <button id="closeImage">CERRAR ✕</button>
+  <img id="expandedImage" alt="Imagen ampliada">
+</div>
+
+<footer>© 2026 IJ Creations · Creando nuevas aventuras</footer>
+
+<script>
+const SUPABASE_URL = "https://yfthtqpwxkojgcnnqnts.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IO8VP4GYpJ9yHGwMKXXoPA_d4q3r4Zu";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function escapar(texto){
+  return String(texto ?? "").replace(/[&<>"']/g,l=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[l]);
+}
+function urlSegura(valor){
+  if(!valor)return "";
+  try{
+    const u=new URL(valor,window.location.href);
+    return ["http:","https:"].includes(u.protocol)?u.href:"";
+  }catch{return "";}
+}
+function obtenerVisitante(){
+  let id=localStorage.getItem("ij_visitante_id");
+  if(!id){
+    id=crypto.randomUUID?crypto.randomUUID():
+      "ij-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+    localStorage.setItem("ij_visitante_id",id);
+  }
+  return id;
+}
+function mostrarVista(vista){
+  [mainView,catalogueView,detailView].forEach(v=>v.classList.remove("active"));
+  vista.classList.add("active");
+  window.scrollTo(0,0);
+}
+const mainView=document.getElementById("mainView");
+const catalogueView=document.getElementById("catalogueView");
+const detailView=document.getElementById("detailView");
+const catalogueTitle=document.getElementById("catalogueTitle");
+const catalogueDescription=document.getElementById("catalogueDescription");
+const publicationList=document.getElementById("publicationList");
+const detailContent=document.getElementById("detailContent");
+
+let categoriaActual="";
+let publicacionesActuales=[];
+let publicacionAbierta=null;
+let calificacionElegida=0;
+
+document.querySelectorAll(".category").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    categoriaActual=btn.dataset.category;
+    cargarCategoria(categoriaActual);
+  });
+});
+document.getElementById("backCategories").addEventListener("click",()=>mostrarVista(mainView));
+document.getElementById("backCatalogue").addEventListener("click",()=>mostrarVista(catalogueView));
+
+/* IMÁGENES DE LA PUBLICACIÓN */
+function obtenerGaleria(item){
+  let lista=[];
+  if(Array.isArray(item.imagenes)){
+    lista=item.imagenes;
+  }else if(typeof item.imagenes==="string"){
+    try{
+      const parsed=JSON.parse(item.imagenes);
+      if(Array.isArray(parsed))lista=parsed;
+    }catch{}
+  }
+  const urls=lista.map(img=>{
+    if(typeof img==="string")return urlSegura(img);
+    return urlSegura(img?.url||img?.publicUrl||"");
+  }).filter(Boolean);
+
+  const portada=urlSegura(item.imagen_path||"");
+  if(portada&&!urls.includes(portada))urls.unshift(portada);
+  return [...new Set(urls)];
+}
+
+/* ARCHIVOS: archivo_path ES LA RUTA DENTRO DEL BUCKET */
+function obtenerUrlArchivo(ruta){
+  if(!ruta)return "";
+  const directa=urlSegura(ruta);
+  if(directa)return directa;
+  const {data}=db.storage.from("ij-mods").getPublicUrl(ruta);
+  return urlSegura(data?.publicUrl||"");
+}
+
+/* CATÁLOGO */
+async function cargarCategoria(categoria){
+  mostrarVista(catalogueView);
+  catalogueTitle.textContent=categoria;
+  catalogueDescription.textContent="Creaciones publicadas en esta categoría.";
+  publicationList.innerHTML='<p class="loading">Cargando creaciones...</p>';
+
+  try{
+    const {data,error}=await db.from("publicaciones")
+      .select("id,nombre,descripcion,categoria,estado,imagen_path,imagenes,archivo_path,archivo_nombre,creado_en")
+      .eq("estado","Publicado")
+      .eq("categoria",categoria)
+      .order("creado_en",{ascending:false});
+    if(error)throw error;
+
+    publicacionesActuales=data||[];
+    if(!publicacionesActuales.length){
+      publicationList.innerHTML='<div class="empty-catalogue">Todavía no hay creaciones publicadas en esta categoría.<br>¡Pronto encontrarás nuevos proyectos aquí!</div>';
+      return;
+    }
+
+    publicationList.innerHTML=`<div class="publications">${
+      publicacionesActuales.map((item,index)=>{
+        const galeria=obtenerGaleria(item);
+        const portada=galeria[0]||"";
+        return `
+          <article class="publication">
+            ${portada?`<img class="publication-image" src="${escapar(portada)}" alt="${escapar(item.nombre)}" loading="lazy">`:
+              `<div class="publication-image" style="display:grid;place-items:center;color:#ff9a42">SIN IMAGEN</div>`}
+            <div class="publication-content">
+              <h3>${escapar(item.nombre)}</h3>
+              <p>${escapar(item.descripcion||"Sin descripción disponible.")}</p>
+              <div class="publication-meta">${galeria.length} imagen(es) · ${escapar(item.categoria||categoria)}</div>
+              <button class="details-button" data-index="${index}">VER DETALLES</button>
+            </div>
+          </article>`;
+      }).join("")
+    }</div>`;
+
+    publicationList.querySelectorAll(".details-button").forEach(btn=>{
+      btn.addEventListener("click",()=>abrirDetalles(Number(btn.dataset.index)));
+    });
+  }catch(error){
+    console.error("Error cargando catálogo:",error);
+    publicationList.innerHTML='<div class="empty-catalogue">No se pudieron cargar las publicaciones.<br>Comprueba la conexión y los permisos de Supabase.</div>';
+  }
+}
+
+/* DETALLES, GALERÍA, DESCARGA, COMENTARIOS Y CALIFICACIONES */
+async function abrirDetalles(index){
+  const item=publicacionesActuales[index];
+  if(!item)return;
+  publicacionAbierta=item;
+  calificacionElegida=0;
+  mostrarVista(detailView);
+  detailContent.innerHTML='<p class="loading">Cargando detalles...</p>';
+
+  const galeria=obtenerGaleria(item);
+  const archivo=obtenerUrlArchivo(item.archivo_path);
+
+  detailContent.innerHTML=`
+    <div class="detail-content">
+      <h2>${escapar(item.nombre)}</h2>
+      <div class="detail-label">Descripción</div>
+      <p class="detail-description">${escapar(item.descripcion||"Sin descripción disponible.")}</p>
+
+      <div class="detail-label">Galería de imágenes (${galeria.length})</div>
+      ${galeria.length?`
+        <div class="gallery">
+          ${galeria.map((url,i)=>`
+            <img src="${escapar(url)}" alt="Imagen ${i+1} de ${escapar(item.nombre)}"
+              loading="lazy" data-image="${i}">
+          `).join("")}
+        </div>`:
+        '<p class="no-file">Esta publicación todavía no tiene imágenes.</p>'}
+
+      <div class="detail-label">Archivo del proyecto</div>
+      ${item.archivo_nombre?`<p class="detail-description">${escapar(item.archivo_nombre)}</p>`:""}
+      ${archivo?`
+        <a class="file-link" href="${escapar(archivo)}" target="_blank" rel="noopener noreferrer" download>
+          ⬇ DESCARGAR ${escapar(item.archivo_nombre||"PROYECTO")}
+        </a>`:
+        '<p class="no-file">Todavía no hay un archivo de descarga disponible.</p>'}
+
+      <div class="community-box">
+        <h3>⭐ Calificación de la comunidad</h3>
+        <div id="ratingSummary" class="rating-summary">Cargando calificaciones...</div>
+        <p>Selecciona de 1 a 5 estrellas:</p>
+        <div class="stars" id="ratingStars" aria-label="Seleccionar calificación">
+          ${[1,2,3,4,5].map(n=>`<button type="button" class="star" data-star="${n}" aria-label="${n} estrellas">★</button>`).join("")}
+        </div>
+        <button class="send-button" id="sendRating" type="button">ENVIAR CALIFICACIÓN</button>
+        <p class="rating-note" id="ratingStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="community-box">
+        <h3>💬 Comentarios de la comunidad</h3>
+        <form class="comment-form" id="commentForm">
+          <input id="commentName" maxlength="40" placeholder="Tu nombre (opcional)">
+          <textarea id="commentText" maxlength="700" required placeholder="Escribe tu comentario sobre este proyecto..."></textarea>
+          <button class="send-button" id="sendComment" type="submit">PUBLICAR COMENTARIO</button>
+        </form>
+        <p class="community-status" id="commentStatus" aria-live="polite"></p>
+        <div id="commentList"><p class="empty-comments">Cargando comentarios...</p></div>
+      </div>
+    </div>`;
+
+  detailContent.querySelectorAll(".gallery img").forEach(img=>{
+    img.addEventListener("click",()=>{
+      document.getElementById("expandedImage").src=img.src;
+      document.getElementById("imageOverlay").classList.add("open");
+    });
+    img.addEventListener("error",()=>{img.style.display="none";});
+  });
+
+  prepararEstrellas();
+  document.getElementById("commentForm").addEventListener("submit",enviarComentario);
+  await Promise.all([cargarCalificaciones(item.id),cargarComentarios(item.id)]);
+}
+
+function prepararEstrellas(){
+  const estrellas=document.querySelectorAll(".star");
+  estrellas.forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      calificacionElegida=Number(btn.dataset.star);
+      actualizarEstrellas();
+    });
+  });
+  document.getElementById("sendRating").addEventListener("click",guardarCalificacion);
+}
+function actualizarEstrellas(){
+  document.querySelectorAll(".star").forEach(btn=>{
+    btn.classList.toggle("selected",Number(btn.dataset.star)<=calificacionElegida);
+  });
+}
+async function cargarCalificaciones(publicacionId){
+  const resumen=document.getElementById("ratingSummary");
+  try{
+    const {data,error}=await db.from("publicacion_calificaciones")
+      .select("estrellas").eq("publicacion_id",publicacionId);
+    if(error)throw error;
+    const filas=data||[];
+    const total=filas.length;
+    const promedio=total?filas.reduce((s,r)=>s+Number(r.estrellas),0)/total:0;
+    resumen.innerHTML=total?
+      `⭐ <strong>${promedio.toFixed(1)} / 5</strong> · ${total} calificación(es)`:
+      "Este proyecto todavía no tiene calificaciones.";
+  }catch(error){
+    console.error("Error leyendo calificaciones:",error);
+    resumen.textContent="No se pudieron cargar las calificaciones. Revisa la configuración de Supabase.";
+  }
+}
+async function guardarCalificacion(){
+  const estado=document.getElementById("ratingStatus");
+  const boton=document.getElementById("sendRating");
+  if(!calificacionElegida){
+    estado.textContent="Primero selecciona las estrellas.";
+    return;
+  }
+  boton.disabled=true;
+  estado.textContent="Guardando tu calificación...";
+  try{
+    const {error}=await db.from("publicacion_calificaciones").upsert({
+      publicacion_id:publicacionAbierta.id,
+      visitante_id:obtenerVisitante(),
+      estrellas:calificacionElegida
+    },{onConflict:"publicacion_id,visitante_id"});
+    if(error)throw error;
+    estado.textContent="¡Tu calificación fue guardada!";
+    await cargarCalificaciones(publicacionAbierta.id);
+  }catch(error){
+    console.error("Error guardando calificación:",error);
+    estado.textContent="No se pudo guardar. Comprueba las tablas y permisos de Supabase.";
+  }finally{
+    boton.disabled=false;
+  }
+}
+async function cargarComentarios(publicacionId){
+  const lista=document.getElementById("commentList");
+  try{
+    const {data,error}=await db.from("publicacion_comentarios")
+      .select("id,nombre,comentario,creado_en")
+      .eq("publicacion_id",publicacionId)
+      .order("creado_en",{ascending:false})
+      .limit(50);
+    if(error)throw error;
+    if(!data||!data.length){
+      lista.innerHTML='<p class="empty-comments">Todavía no hay comentarios. ¡Sé el primero en opinar!</p>';
+      return;
+    }
+    lista.innerHTML=data.map(c=>{
+      const fecha=c.creado_en?new Date(c.creado_en).toLocaleDateString("es-CO"):"";
+      return `<article class="comment">
+        <strong>${escapar(c.nombre||"Visitante")}</strong>
+        <small>${escapar(fecha)}</small>
+        <p>${escapar(c.comentario)}</p>
+      </article>`;
+    }).join("");
+  }catch(error){
+    console.error("Error cargando comentarios:",error);
+    lista.innerHTML='<p class="empty-comments">No se pudieron cargar los comentarios. Revisa la configuración de Supabase.</p>';
+  }
+}
+async function enviarComentario(e){
+  e.preventDefault();
+  const nombre=document.getElementById("commentName").value.trim()||"Visitante";
+  const comentario=document.getElementById("commentText").value.trim();
+  const estado=document.getElementById("commentStatus");
+  const boton=document.getElementById("sendComment");
+  if(comentario.length<3){
+    estado.textContent="Escribe un comentario de al menos 3 caracteres.";
+    return;
+  }
+  boton.disabled=true;
+  estado.textContent="Publicando comentario...";
+  try{
+    const {error}=await db.from("publicacion_comentarios").insert([{
+      publicacion_id:publicacionAbierta.id,
+      visitante_id:obtenerVisitante(),
+      nombre,
+      comentario
+    }]);
+    if(error)throw error;
+    document.getElementById("commentForm").reset();
+    estado.textContent="¡Tu comentario fue publicado!";
+    await cargarComentarios(publicacionAbierta.id);
+  }catch(error){
+    console.error("Error publicando comentario:",error);
+    estado.textContent="No se pudo publicar. Comprueba las tablas y permisos de Supabase.";
+  }finally{
+    boton.disabled=false;
+  }
+}
+
+/* AMPLIAR IMÁGENES */
+document.getElementById("closeImage").addEventListener("click",()=>{
+  document.getElementById("imageOverlay").classList.remove("open");
+});
+document.getElementById("imageOverlay").addEventListener("click",e=>{
+  if(e.target.id==="imageOverlay")e.currentTarget.classList.remove("open");
+});
+
+/* VOTACIONES */
+const zonaVotos=document.getElementById("zonaVotos");
+const estadoVoto=document.getElementById("estadoVoto");
+function votoGuardado(id){return localStorage.getItem("ij_voto_"+id)==="si";}
+
+async function cargarVotaciones(){
+  zonaVotos.innerHTML='<div class="no-polls">Cargando votaciones...</div>';
+  try{
+    const {data:config,error:configError}=await db.from("ij_config")
+      .select("votos_activos").eq("id",1).maybeSingle();
+    if(configError)throw configError;
+    if(config&&config.votos_activos===false){
+      zonaVotos.innerHTML='<div class="no-polls">Las votaciones están desactivadas por el administrador.</div>';
+      return;
+    }
+    const {data:votaciones,error}=await db.from("votaciones")
+      .select("id,titulo,votacion_opciones(id,nombre,imagen_url,votos)")
+      .eq("activa",true).order("creado_en",{ascending:false});
+    if(error)throw error;
+    const validas=(votaciones||[]).filter(v=>v.votacion_opciones&&v.votacion_opciones.length===2);
+    if(!validas.length){
+      zonaVotos.innerHTML='<div class="no-polls">Todavía no hay votaciones disponibles.<br>¡Pronto podrás participar!</div>';
+      return;
+    }
+    zonaVotos.innerHTML="";
+    validas.forEach(v=>{
+      const opciones=v.votacion_opciones;
+      const yaVoto=votoGuardado(v.id);
+      const poll=document.createElement("div");
+      poll.className="poll";
+      poll.innerHTML=`
+        <h3>${escapar(v.titulo)}</h3>
+        <div class="options">
+          ${opciones.map(o=>{
+            const imagen=urlSegura(o.imagen_url);
+            return `<article class="option">
+              ${imagen?`<img src="${escapar(imagen)}" alt="${escapar(o.nombre)}" loading="lazy">`:""}
+              <div class="option-content">
+                <h4>${escapar(o.nombre)}</h4>
+                <p class="vote-count">${Number(o.votos)||0} votos</p>
+                <button class="vote-button" data-poll="${escapar(v.id)}" data-option="${escapar(o.id)}" ${yaVoto?"disabled":""}>
+                  ${yaVoto?"YA VOTASTE":"VOTAR"}
+                </button>
+              </div>
+            </article>`;
+          }).join("")}
+        </div>`;
+      zonaVotos.appendChild(poll);
+    });
+    zonaVotos.querySelectorAll(".vote-button").forEach(btn=>{
+      btn.addEventListener("click",()=>registrarVoto(btn.dataset.poll,btn.dataset.option));
+    });
+  }catch(error){
+    console.error("Error cargando votaciones:",error);
+    zonaVotos.innerHTML='<div class="no-polls">No se pudieron cargar las votaciones. Revisa las tablas y los permisos de Supabase.</div>';
+  }
+}
+async function registrarVoto(votacionId,opcionId){
+  if(votoGuardado(votacionId)){
+    estadoVoto.textContent="Ya has votado en esta votación.";
+    return;
+  }
+  estadoVoto.textContent="Registrando tu voto...";
+  try{
+    const {data,error}=await db.rpc("registrar_voto_ij",{
+      p_votacion_id:votacionId,
+      p_opcion_id:opcionId,
+      p_visitante_id:obtenerVisitante()
+    });
+    if(error)throw error;
+    if(data!==true){
+      estadoVoto.textContent="No se pudo registrar tu voto.";
+      return;
+    }
+    localStorage.setItem("ij_voto_"+votacionId,"si");
+    estadoVoto.textContent="¡Tu voto se registró correctamente!";
+    await cargarVotaciones();
+  }catch(error){
+    console.error("Error registrando voto:",error);
+    estadoVoto.textContent="No se pudo registrar el voto. Inténtalo nuevamente.";
+  }
+}
+
+/* IDEAS DE LA COMUNIDAD */
+async function cargarIdeas(){
+  const lista=document.getElementById("listaIdeas");
+  try{
+    const {data,error}=await db.from("ideas_comunidad")
+      .select("id,nombre,idea,creado_en")
+      .order("creado_en",{ascending:false}).limit(30);
+    if(error)throw error;
+    if(!data||!data.length){
+      lista.innerHTML='<p class="empty-ideas">Todavía no hay ideas. ¡Sé el primero en compartir una!</p>';
+      return;
+    }
+    lista.innerHTML=data.map(item=>`
+      <article class="idea">
+        <strong>${escapar(item.nombre)}</strong>
+        <p>${escapar(item.idea)}</p>
+      </article>`).join("");
+  }catch(error){
+    console.error("Error cargando ideas:",error);
+    lista.innerHTML='<p class="empty-ideas">No se pudieron cargar las ideas.</p>';
+  }
+}
+document.getElementById("formIdea").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const nombre=document.getElementById("nombreIdea").value.trim()||"Visitante";
+  const idea=document.getElementById("textoIdea").value.trim();
+  const estado=document.getElementById("estadoIdea");
+  const boton=e.target.querySelector("button");
+  if(idea.length<5){estado.textContent="Escribe una idea de al menos 5 caracteres.";return;}
+  boton.disabled=true;
+  estado.textContent="Enviando tu idea...";
+  try{
+    const {error}=await db.from("ideas_comunidad").insert([{nombre,idea}]);
+    if(error)throw error;
+    e.target.reset();
+    estado.textContent="¡Tu idea fue enviada correctamente!";
+    await cargarIdeas();
+  }catch(error){
+    console.error("Error enviando idea:",error);
+    estado.textContent="No se pudo enviar tu idea. Inténtalo nuevamente.";
+  }finally{boton.disabled=false;}
+});
+
+/* INICIAR */
+cargarVotaciones();
+cargarIdeas();
+</script>
+</body>
+</html>
